@@ -1,0 +1,5 @@
+def __hello():
+  hello_message= "Hello"
+  print(hello_message)
+
+_hello()
