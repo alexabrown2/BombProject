@@ -3,3 +3,5 @@ def __hello():
   print(hello_message)
 
 _hello()
+
+print("Hello everyone!")
