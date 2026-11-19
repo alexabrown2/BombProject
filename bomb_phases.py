@@ -47,8 +47,11 @@ class Lcd(Frame):
         self._ltimer = Label(self, bg="black", fg="#00ff00", font=("Courier New", 18), text="Time left: ")
         self._ltimer.grid(row=1, column=0, columnspan=3, sticky=W)
         # the keypad passphrase
-        self._lkeypad = Label(self, bg="black", fg="#00ff00", font=("Courier New", 18), text="Keypad phase: ")
+        self._lkeypad = Label(self, bg="black", fg="#00ff00", font=("Courier New", 18), text="Alphabetical Keypad Phase: ")
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
+        #the keypad passphrase 2
+        self._lkeypad2 = Label(self, bg="black", fg="#00ff00", font= ("Courier New", 18), text= "Numerical Keypad Phase: ")
+        self._lkeypad2.grid(row=2, column=0, columnspan= 3, sticky=W)
         # the jumper wires status
         self._lwires = Label(self, bg="black", fg="#00ff00", font=("Courier New", 18), text="Wires phase: ")
         self._lwires.grid(row=3, column=0, columnspan=3, sticky=W)
@@ -140,7 +143,7 @@ class PhaseThread(Thread):
         # phase threads are either running or not
         self._running = False
 
-# the timer phase
+# the timer phase- alexa update 
 class Timer(PhaseThread):
     def __init__(self, component, initial_value, name="Timer"):
         super().__init__(name, component)
@@ -301,7 +304,7 @@ class Toggles(PhaseThread):
 
     # runs the thread
     def run(self):
-        # TODO
+        # TODO alexa 
         pass
 
     # returns the toggle switches state as a string
@@ -309,5 +312,5 @@ class Toggles(PhaseThread):
         if (self._defused):
             return "DEFUSED"
         else:
-            # TODO
+            # TODO alexa
             pass
