@@ -49,7 +49,7 @@ class Lcd(Frame):
         # the keypad passphrase
         self._lkeypad = Label(self, bg="black", fg="#00ff00", font=("Courier New", 18), text="Alphabetical Keypad Phase: ")
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
-        #the keypad passphrase 2
+        #the keypad passphrase 2 - added
         self._lkeypad2 = Label(self, bg="black", fg="#00ff00", font= ("Courier New", 18), text= "Numerical Keypad Phase: ")
         self._lkeypad2.grid(row=2, column=0, columnspan= 3, sticky=W)
         # the jumper wires status
@@ -143,7 +143,7 @@ class PhaseThread(Thread):
         # phase threads are either running or not
         self._running = False
 
-# the timer phase- alexa update 
+# the timer phase- alexa update
 class Timer(PhaseThread):
     def __init__(self, component, initial_value, name="Timer"):
         super().__init__(name, component)
