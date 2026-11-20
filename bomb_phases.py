@@ -43,34 +43,41 @@ class Lcd(Frame):
 
     # sets up the LCD GUI
     def setup(self):
+        if (INTRODUCTION):
+            self._introText = Label(self, text = "Welcome to the BOMB DEFUSION")
+            self._introText.grid(row=1, column=0, columnspan=3, sticky=W)
+            self._startButton = tkinter.Button(self, bg="red", fg="black", font=("Courier New", 18), text="START", anchor=CENTER, command=self.start)
+            self._startButton.grid(row=6, column=0, pady=40)
+            
+    def start(self):
+        INTRODUCTION = False
+        self._introText.destroy()
+        self._startButton.destroy()
         # the timer
         self._ltimer = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Time left: ")
         self._ltimer.grid(row=1, column=0, columnspan=3, sticky=W)
         # the keypad passphrase
-        self._lkeypad = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Alphabetical Keypad Phase: ")
+        self._lkeypad = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Keypad phase: ")
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
-        #the keypad passphrase 2 - added
-        self._lkeypad2 = Label(self, bg="light blue", fg="blue", font= ("Courier New", 18), text= "Numerical Keypad Phase: ")
-        self._lkeypad2.grid(row=3, column=0, columnspan= 3, sticky=W)
         # the jumper wires status
         self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: ")
-        self._lwires.grid(row=4, column=0, columnspan=3, sticky=W)
+        self._lwires.grid(row=3, column=0, columnspan=3, sticky=W)
         # the pushbutton status
         self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: ")
-        self._lbutton.grid(row=5, column=0, columnspan=3, sticky=W)
+        self._lbutton.grid(row=4, column=0, columnspan=3, sticky=W)
         # the toggle switches status
         self._ltoggles = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Toggles phase: ")
-        self._ltoggles.grid(row=6, column=0, columnspan=2, sticky=W)
+        self._ltoggles.grid(row=5, column=0, columnspan=2, sticky=W)
         # the strikes left
         self._lstrikes = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Strikes left: ")
         self._lstrikes.grid(row=5, column=2, sticky=W)
         if (SHOW_BUTTONS):
             # the pause button (pauses the timer)
             self._bpause = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Pause", anchor=CENTER, command=self.pause)
-            self._bpause.grid(row=7, column=0, pady=40)
+            self._bpause.grid(row=6, column=0, pady=40)
             # the quit button
             self._bquit = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Quit", anchor=CENTER, command=self.quit)
-            self._bquit.grid(row=7, column=2, pady=40)
+            self._bquit.grid(row=6, column=2, pady=40)
 
     # lets us pause/unpause the timer (7-segment display)
     def setTimer(self, timer):
