@@ -1,7 +1,7 @@
 #################################
 # CSC 102 Defuse the Bomb Project
 # Main program
-# Team: 
+# Team: DISNEY DEFUSERS
 #################################
 
 # import the configs
@@ -22,6 +22,7 @@ def bootup(n=0):
             gui._lscroll["text"] = boot_text.replace("\x00", "")
         # configure the remaining GUI widgets
         gui.setup()
+        setup_keyboard()
         # setup the phase threads, execute them, and check their statuses
         if (RPi):
             setup_phases()
@@ -35,16 +36,68 @@ def bootup(n=0):
         # scroll the next character after a slight delay (\x00 is a longer delay)
         gui.after(25 if boot_text[n] != "\x00" else 750, bootup, n + 1)
 
+# Sets up Carter's two keyboard rounds.
+def setup_keyboard():
+    global frozen, toy_story
+    frozen = KeyboardRound(FROZEN_QUESTIONS)
+    toy_story = KeyboardRound(TOY_STORY_QUESTIONS)
+    gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
+    gui._lkeypad2["text"] = "Toy Story: waiting"
+    gui._answer["state"] = NORMAL
+    gui._answer.bind("<Return>", submit_answer)
+    gui._answer.focus_set()
+    gui._feedback["text"] = "Type the missing word, then press Enter."
+    if not RPi:
+        gui._ltimer["text"] = "Keyboard practice only (no hardware or countdown)"
+
+# Checks an answer when Enter is pressed.
+def submit_answer(event=None):
+    global active_phases
+    if gui._answer["state"] == DISABLED:
+        return "break"
+    if RPi and (not timer._running or timer._value <= 0 or timer._paused or strikes_left <= 0):
+        return "break"
+    if not frozen._defused:
+        current_round = frozen
+    else:
+        if RPi and not button._defused:
+            return "break"
+        current_round = toy_story
+    result = current_round.submit(gui._answer.get())
+    gui._answer.delete(0, END)
+    if result is None:
+        gui._feedback["text"] = "Type an answer before pressing Enter."
+        return "break"
+    if not result:
+        gui._feedback["text"] = "Not quite. Try this question again."
+        if RPi:
+            strike()
+            gui._lstrikes["text"] = f"Strikes left: {strikes_left}"
+    else:
+        gui._feedback["text"] = "Correct!"
+        if current_round._defused:
+            active_phases -= 1
+            gui._answer["state"] = DISABLED
+            if current_round is frozen:
+                gui._feedback["text"] = "Frozen complete. Next are the toggles and button."
+                if not RPi:
+                    gui._answer["state"] = NORMAL
+                    gui._feedback["text"] = "Practice: now type the Toy Story character's full name."
+            else:
+                gui._feedback["text"] = "Toy Story complete. The keyboard rounds are finished."
+    gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
+    if frozen._defused:
+        gui._lkeypad2["text"] = f"Toy Story: {toy_story.get_prompt()}"
+    return "break"
+
 # sets up the phase threads
 def setup_phases():
-    global timer, keypad, wires, button, toggles
+    global timer, wires, button, toggles
     
     # setup the timer thread
     timer = Timer(component_7seg, COUNTDOWN)
     # bind the 7-segment display to the LCD GUI so that it can be paused/unpaused from the GUI
     gui.setTimer(timer)
-    # setup the keypad thread
-    keypad = Keypad(component_keypad, keypad_target)
     # setup the jumper wires thread
     wires = Wires(component_wires, wires_target)
     # setup the pushbutton thread
@@ -55,11 +108,8 @@ def setup_phases():
     toggles = Toggles(component_toggles, toggles_target)
 
     # start the phase threads
+    timer._running = True
     timer.start()
-    keypad.start()
-    wires.start()
-    button.start()
-    toggles.start()
 
 # checks the phase threads
 def check_phases():
@@ -76,20 +126,17 @@ def check_phases():
         gui.after(100, gui.conclusion, False)
         # don't check any more phases
         return
-    # check the keypad
-    if (keypad._running):
-        # update the GUI
-        gui._lkeypad["text"] = f"Combination: {keypad}"
-        # the phase is defused -> stop the thread
-        if (keypad._defused):
-            keypad._running = False
-            active_phases -= 1
-        # the phase has failed -> strike
-        elif (keypad._failed):
-            strike()
-            # reset the keypad
-            keypad._failed = False
-            keypad._value = ""
+    # Start each hardware phase after the previous round is complete.
+    if frozen._defused and toggles.ident is None:
+        toggles.start()
+    if toggles._defused and button.ident is None:
+        button.start()
+    if button._defused and not toy_story._defused and gui._answer["state"] == DISABLED:
+        gui._answer["state"] = NORMAL
+        gui._answer.focus_set()
+        gui._feedback["text"] = "Type the character's full name, then press Enter."
+    if toy_story._defused and wires.ident is None:
+        wires.start()
     # check the wires
     if (wires._running):
         # update the GUI
@@ -133,7 +180,7 @@ def check_phases():
     # note the strikes on the GUI
     gui._lstrikes["text"] = f"Strikes left: {strikes_left}"
     # too many strikes -> explode!
-    if (strikes_left == 0):
+    if (strikes_left <= 0):
         # turn off the bomb and render the conclusion GUI
         turn_off()
         gui.after(1000, gui.conclusion, False)
@@ -162,7 +209,7 @@ def strike():
 def turn_off():
     # stop all threads
     timer._running = False
-    keypad._running = False
+    gui._answer["state"] = DISABLED
     wires._running = False
     button._running = False
     toggles._running = False

@@ -1,7 +1,7 @@
 #################################
 # CSC 102 Defuse the Bomb Project
 # GUI and Phase class definitions
-# Team: 
+# Team: DISNEY DEFUSERS
 #################################
 
 # import the configs
@@ -47,10 +47,10 @@ class Lcd(Frame):
         self._ltimer = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Time left: ")
         self._ltimer.grid(row=1, column=0, columnspan=3, sticky=W)
         # the keypad passphrase
-        self._lkeypad = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Alphabetical Keypad Phase: ")
+        self._lkeypad = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Frozen: waiting", wraplength=700, justify=LEFT)
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
         #the keypad passphrase 2 - added
-        self._lkeypad2 = Label(self, bg="light blue", fg="blue", font= ("Courier New", 18), text= "Numerical Keypad Phase: ")
+        self._lkeypad2 = Label(self, bg="light blue", fg="blue", font= ("Courier New", 18), text= "Toy Story: waiting", wraplength=700, justify=LEFT)
         self._lkeypad2.grid(row=3, column=0, columnspan= 3, sticky=W)
         # the jumper wires status
         self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: ")
@@ -64,13 +64,18 @@ class Lcd(Frame):
         # the strikes left
         self._lstrikes = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Strikes left: ")
         self._lstrikes.grid(row=5, column=2, sticky=W)
+        # The full keyboard types into this answer box.
+        self._answer = Entry(self, font=("Courier New", 18), width=30, state=DISABLED)
+        self._answer.grid(row=7, column=0, columnspan=3, sticky=W)
+        self._feedback = Label(self, bg="light blue", fg="blue", font=("Courier New", 14), text="", wraplength=700, justify=LEFT)
+        self._feedback.grid(row=8, column=0, columnspan=3, sticky=W)
         if (SHOW_BUTTONS):
             # the pause button (pauses the timer)
             self._bpause = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Pause", anchor=CENTER, command=self.pause)
-            self._bpause.grid(row=7, column=0, pady=40)
+            self._bpause.grid(row=9, column=0, pady=40)
             # the quit button
             self._bquit = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Quit", anchor=CENTER, command=self.quit)
-            self._bquit.grid(row=7, column=2, pady=40)
+            self._bquit.grid(row=9, column=2, pady=40)
 
     # lets us pause/unpause the timer (7-segment display)
     def setTimer(self, timer):
@@ -91,6 +96,9 @@ class Lcd(Frame):
         self._lscroll["text"] = ""
         self._ltimer.destroy()
         self._lkeypad.destroy()
+        self._lkeypad2.destroy()
+        self._answer.destroy()
+        self._feedback.destroy()
         self._lwires.destroy()
         self._lbutton.destroy()
         self._ltoggles.destroy()
@@ -227,6 +235,32 @@ class Keypad(PhaseThread):
             return "DEFUSED"
         else:
             return self._value
+
+# Checks typed answers for one keyboard round.
+class KeyboardRound:
+    def __init__(self, questions):
+        self._questions = questions
+        self._question_number = 0
+        self._defused = False
+
+    # Gets the next question to show on the screen.
+    def get_prompt(self):
+        if self._defused:
+            return "Complete"
+        return self._questions[self._question_number][0]
+
+    # Ignores capitals and extra spaces when checking an answer.
+    def submit(self, answer):
+        answer = " ".join(answer.lower().split())
+        if self._defused or answer == "":
+            return None
+        correct_answer = self._questions[self._question_number][1]
+        if answer != correct_answer:
+            return False
+        self._question_number += 1
+        if self._question_number == len(self._questions):
+            self._defused = True
+        return True
 
 # the jumper wires phase
 class Wires(PhaseThread):

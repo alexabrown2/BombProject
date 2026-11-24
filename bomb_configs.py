@@ -11,7 +11,16 @@ ANIMATE = True       # animate the LCD text?
 SHOW_BUTTONS = False # show the Pause and Quit buttons on the main LCD GUI?
 COUNTDOWN = 300      # the initial bomb countdown value (seconds)
 NUM_STRIKES = 5      # the total strikes allowed before the bomb "explodes"
-NUM_PHASES = 4       # the total number of initial active bomb phases
+NUM_PHASES = 5       # the total number of initial active bomb phases
+
+# Questions for the two keyboard rounds.
+FROZEN_QUESTIONS = [
+    ('Let It Go: "The _____ never bothered me anyway."', 'cold'),
+    ('Do You Want to Build a Snowman: "Or ride our _____ around the halls?"', 'bikes')
+]
+TOY_STORY_QUESTIONS = [
+    ('Which Toy Story character is mentioned earlier in the manual?', 'buzz lightyear')
+]
 
 # imports
 from random import randint, shuffle, choice
@@ -209,14 +218,7 @@ if (DEBUG):
     print(f"Keypad target: {keypad_target}/{passphrase}/{keyword}/{cipher_keyword}(rot={rot})")
     print(f"Button target: {button_target}")
 
-# set the bomb's LCD bootup text
-boot_text = f"Booting...\n\x00\x00"\
-            f"*Kernel v3.1.4-159 loaded.\n"\
-            f"Initializing subsystems...\n\x00"\
-            f"*System model: 102BOMBv4.2\n"\
-            f"*Serial number: {serial}\n"\
-            f"Encrypting keypad...\n\x00"\
-            f"*Keyword: {cipher_keyword}; key: {rot}\n"\
-            f"*{' '.join(ascii_uppercase)}\n"\
-            f"*{' '.join([str(n % 10) for n in range(26)])}\n"\
-            f"Rendering phases...\x00"
+# Set the opening text for the Disney game.
+boot_text = f"Disney Defusers\nSerial number: {serial}\n" \
+            "Use the full keyboard to type your answers.\n" \
+            "Press Enter to submit. Use Backspace to fix a mistake.\n"
