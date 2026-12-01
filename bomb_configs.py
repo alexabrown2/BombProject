@@ -6,7 +6,7 @@
 
 # constants
 DEBUG = False        # debug mode?
-RPi = False          # is this running on the RPi?
+RPi = True          # is this running on the RPi?
 ANIMATE = True       # animate the LCD text?
 SHOW_BUTTONS = False # show the Pause and Quit buttons on the main LCD GUI?
 COUNTDOWN = 300      # the initial bomb countdown value (seconds)
@@ -23,13 +23,10 @@ TOY_STORY_QUESTIONS = [
     ('Which Toy Story character is mentioned earlier in the manual?', 'buzz lightyear')
 ]
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
+
 
 BUTTON_ANSWERS = [False, False, True, True, False] 
-=======
->>>>>>> Stashed changes
+
 #QUESTIONS FOR LION KING TOGGLE PHASE
 TOGGLE_QUESTIONS = [("What is the first song that you hear in the movie?", "C"),
                     ('Who originally came up with the phrase Hakuna Matata?', 'B'),
@@ -37,10 +34,7 @@ TOGGLE_QUESTIONS = [("What is the first song that you hear in the movie?", "C"),
                     ("At the start of the movie, Rafiki holds up a cub on Pride Rock. Who is this cub?", "B"),
                     ("What is Scar's relation to Simba?", "D")
                     ]
-<<<<<<< Updated upstream
-=======
->>>>>>> 89919d5abfb4e5c25e43ff7807887a69845a0024
->>>>>>> Stashed changes
+
 
 # imports
 from random import randint, shuffle, choice

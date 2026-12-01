@@ -34,67 +34,36 @@ def bootup(n=0):
         gui.after(25 if boot_text[n] != "\x00" else 750, bootup, n + 1)
 
 # Sets up Carter's two keyboard rounds.
+# Sets up the Frozen physical keypad
 def setup_keyboard():
-    global frozen, toy_story
-    frozen = KeyboardRound(FROZEN_QUESTIONS)
-    toy_story = KeyboardRound(TOY_STORY_QUESTIONS)
-    gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
-    gui._lkeypad2["text"] = "Toy Story: waiting"
-    gui._answer["state"] = NORMAL
-    gui._answer.bind("<Return>", submit_answer)
-    gui._answer.focus_set()
-    gui._feedback["text"] = "Type the missing word, then press Enter."
-    if not RPi:
-        gui._ltimer["text"] = "Keyboard practice only (no hardware or countdown)"
+    global frozen
+    
+    if RPi: 
+        # Create the Frozen keypad phase
+        frozen = FrozenKeypad(component_keypad, FROZEN_QUESTIONS)
+        frozen.start()
+        
+        # Display the first Frozen question
+        gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
 
-# Checks an answer when Enter is pressed.
-def submit_answer(event=None):
-    global active_phases
-    if gui._answer["state"] == DISABLED:
-        return "break"
-    if RPi and (not timer._running or timer._value <= 0 or timer._paused or strikes_left <= 0):
-        return "break"
-    if not frozen._defused:
-        current_round = frozen
-    else:
-        if RPi and not button._defused:
-            return "break"
-        current_round = toy_story
-    result = current_round.submit(gui._answer.get())
-    gui._answer.delete(0, END)
-    if result is None:
-        gui._feedback["text"] = "Type an answer before pressing Enter."
-        return "break"
-    if not result:
-        gui._feedback["text"] = "Not quite. Try this question again."
-        if RPi:
-            strike()
-            gui._lstrikes["text"] = f"Strikes left: {strikes_left}"
-    else:
-        gui._feedback["text"] = "Correct!"
-        if current_round._defused:
-            active_phases -= 1
-            gui._answer["state"] = DISABLED
-            if current_round is frozen:
-                gui._feedback["text"] = "Frozen complete. Next are the toggles and button."
-                if not RPi:
-                    gui._answer["state"] = NORMAL
-                    gui._feedback["text"] = "Practice: now type the Toy Story character's full name."
-            else:
-                gui._feedback["text"] = "Toy Story complete. The keyboard rounds are finished."
-    gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
-    if frozen._defused:
-        gui._lkeypad2["text"] = f"Toy Story: {toy_story.get_prompt()}"
-    return "break"
+        # Keep Toy Story inactive for now
+        gui._lkeypad2["text"] = "Toy Story: waiting"
+
+        # Display keypad instructions
+        gui._feedback["text"] = "Use the keypad to enter your answer. # submits; * deletes."
 
 def start_game():
-#CREARE THE GAME GUI
+#CREATE THE GAME GUI
     gui.start()
-    #setup the keyboard questions
-    setup_keyboard()
     #setup the hardware phases
     if RPi:
         setup_phases()
+        
+    #setup the keyboard questions
+    setup_keyboard()
+    
+    #begin checking phases
+    if RPi: 
         check_phases()
 
 # sets up the phase threads
@@ -132,17 +101,30 @@ def check_phases():
         gui.after(100, gui.conclusion, False)
         # don't check any more phases
         return
+        # Check the Frozen keypad
+    if frozen._running:
+        # Update the LCD with the current question and entered answer
+        gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
+
+        # Display the letters currently entered
+        gui._feedback["text"] = f"Answer: {frozen.get_input()}"
+
+        # The Frozen phase is complete
+        if frozen._defused:
+            frozen._running = False
+            active_phases -= 1
+            gui._feedback["text"] = "Frozen complete!"
+
+        # An incorrect answer results in a strike
+        elif frozen._failed:
+            strike()
+            frozen._failed = False
+            gui._feedback["text"] = "Incorrect answer. Try again."
     # Start each hardware phase after the previous round is complete.
     if frozen._defused and toggles.ident is None:
         toggles.start()
     if toggles._defused and button.ident is None:
         button.start()
-    if button._defused and not toy_story._defused and gui._answer["state"] == DISABLED:
-        gui._answer["state"] = NORMAL
-        gui._answer.focus_set()
-        gui._feedback["text"] = "Type the character's full name, then press Enter."
-    if toy_story._defused and wires.ident is None:
-        wires.start()
     # check the wires
     if (wires._running):
         # update the GUI

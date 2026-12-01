@@ -13,7 +13,7 @@ from threading import Thread
 from time import sleep
 import os
 import sys
-from time import sleep, time
+from time import sleep, monotonic
 
 #########
 # classes
@@ -75,9 +75,6 @@ class Lcd(Frame):
         # the strikes left
         self._lstrikes = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Strikes left: ")
         self._lstrikes.grid(row=5, column=2, sticky=W)
-        # The full keyboard types into this answer box.
-        self._answer = Entry(self, font=("Courier New", 18), width=30, state=DISABLED)
-        self._answer.grid(row=7, column=0, columnspan=3, sticky=W)
         self._feedback = Label(self, bg="light blue", fg="blue", font=("Courier New", 14), text="", wraplength=700, justify=LEFT)
         self._feedback.grid(row=8, column=0, columnspan=3, sticky=W)
         if (SHOW_BUTTONS):
@@ -108,7 +105,6 @@ class Lcd(Frame):
         self._ltimer.destroy()
         self._lkeypad.destroy()
         self._lkeypad2.destroy()
-        self._answer.destroy()
         self._feedback.destroy()
         self._lwires.destroy()
         self._lbutton.destroy()
@@ -209,43 +205,151 @@ class Timer(PhaseThread):
     def __str__(self):
         return f"{self._min}:{self._sec}"
 
-# the keypad phase
-class Keypad(PhaseThread):
-    def __init__(self, component, target, name="Keypad"):
-        super().__init__(name, component, target)
-        # the default value is an empty string
+
+# The Frozen phase using phone-style multi-tap input
+class FrozenKeypad(PhaseThread):
+    def __init__(self, component, questions, name="Frozen Keypad"):
+        super().__init__(name, component, questions)
+
+        # Store the questions and keep track of the current one
+        self._questions = questions
+        self._question_number = 0
+
+        # Store the letters entered by the player
         self._value = ""
 
-    # runs the thread
+        # Store the key and letter currently being selected
+        self._pending_key = None
+        self._pending_letter = ""
+
+        # Time of the most recent multi-tap press
+        self._last_key_time = 0
+
+        # Maximum time between presses to select another letter
+        self._tap_delay = 0.8
+
+        # Phone keypad letter combinations
+        self._letters = {
+            "2": "ABC",
+            "3": "DEF",
+            "4": "GHI",
+            "5": "JKL",
+            "6": "MNO",
+            "7": "PQRS",
+            "8": "TUV",
+            "9": "WXYZ"
+        }
+
+    # Returns the current question
+    def get_prompt(self):
+        if self._defused:
+            return "Complete"
+        return self._questions[self._question_number][0]
+
+    # Returns the word currently being entered
+    def get_input(self):
+        return self._value + self._pending_letter
+
+    # Moves the pending letter into the completed word
+    def _finish_letter(self):
+        if self._pending_letter:
+            self._value += self._pending_letter
+            self._pending_key = None
+            self._pending_letter = ""
+
+    # Processes a physical keypad press
+    def _process_key(self, key):
+        key = str(key)
+        current_time = monotonic()
+
+        # Submit the current answer
+        if key == "#":
+            self._finish_letter()
+            self._submit_answer()
+            return
+
+        # Delete the last letter
+        if key == "*":
+            if self._pending_letter:
+                self._pending_letter = ""
+                self._pending_key = None
+            elif self._value:
+                self._value = self._value[:-1]
+            return
+
+        # Ignore keys that do not have letters
+        if key not in self._letters:
+            return
+
+        # Pressing the same key quickly cycles through its letters
+        if (key == self._pending_key and
+                current_time - self._last_key_time <= self._tap_delay):
+
+            letters = self._letters[key]
+            current_index = letters.index(self._pending_letter)
+            self._pending_letter = letters[(current_index + 1) % len(letters)]
+
+        else:
+            # Finish the previous letter before starting another
+            self._finish_letter()
+
+            # Start selecting a new letter
+            self._pending_key = key
+            self._pending_letter = self._letters[key][0]
+
+        self._last_key_time = current_time
+
+    # Checks the submitted word
+    def _submit_answer(self):
+        if self._defused:
+            return
+
+        answer = self._value.lower()
+        correct_answer = self._questions[self._question_number][1].lower()
+
+        if answer == correct_answer:
+            # Move to the next question
+            self._question_number += 1
+
+            if self._question_number == len(self._questions):
+                self._defused = True
+        else:
+            # Incorrect answer results in a strike
+            self._failed = True
+
+        # Clear the input for the next attempt
+        self._value = ""
+        self._pending_key = None
+        self._pending_letter = ""
+
+    # Runs the keypad monitoring thread
     def run(self):
         self._running = True
-        while (self._running):
-            # process keys when keypad key(s) are pressed
-            if (self._component.pressed_keys):
-                # debounce
-                while (self._component.pressed_keys):
-                    try:
-                        # just grab the first key pressed if more than one were pressed
-                        key = self._component.pressed_keys[0]
-                    except:
-                        key = ""
-                    sleep(0.1)
-                # log the key
-                self._value += str(key)
-                # the combination is correct -> phase defused
-                if (self._value == self._target):
-                    self._defused = True
-                # the combination is incorrect -> phase failed (strike)
-                elif (self._value != self._target[0:len(self._value)]):
-                    self._failed = True
-            sleep(0.1)
 
-    # returns the keypad combination as a string
+        while self._running and not self._defused:
+            pressed_keys = self._component.pressed_keys
+
+            if pressed_keys:
+                # Process only the first key pressed
+                key = pressed_keys[0]
+                self._process_key(key)
+
+                # Wait until the key is released
+                while self._running and self._component.pressed_keys:
+                    sleep(0.05)
+
+            # Finalize a letter after the multi-tap timeout
+            if (self._pending_letter and
+                    monotonic() - self._last_key_time > self._tap_delay):
+                self._finish_letter()
+
+            sleep(0.05)
+
+    # Returns the current keypad status
     def __str__(self):
-        if (self._defused):
+        if self._defused:
             return "DEFUSED"
-        else:
-            return self._value
+        return self.get_input()
 
 # Checks typed answers for one keyboard round.
 class KeyboardRound:
