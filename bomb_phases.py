@@ -346,10 +346,10 @@ class Toggles(PhaseThread):
     def __init__(self, component, target, name="Toggles"):
         super().__init__(name, component, target)
     #keeps track of which question the player is answering
-    self._question_number = 0
-    self._wait_for_reset= False
-    self._last_result= " "
-    self._advance_pending = False
+        self._question_number = 0
+        self._wait_for_reset= False
+        self._last_result= " "
+        self._advance_pending = False
     # runs the thread
     def run(self):
         self._running = True
