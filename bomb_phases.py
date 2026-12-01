@@ -13,6 +13,7 @@ from threading import Thread
 from time import sleep
 import os
 import sys
+from time import sleep, time
 
 #########
 # classes
@@ -292,54 +293,75 @@ class Wires(PhaseThread):
 
 # the pushbutton phase
 class Button(PhaseThread):
-    def __init__(self, component_state, component_rgb, target, color, timer, name="Button"):
-        super().__init__(name, component_state, target)
-        # the default value is False/Released
-        self._value = False
-        # has the pushbutton been pressed?
-        self._pressed = False
-        # we need the pushbutton's RGB pins to set its color
-        self._rgb = component_rgb
-        # the pushbutton's randomly selected LED color
-        self._color = color
-        # we need to know about the timer (7-segment display) to be able to determine correct pushbutton releases in some cases
-        self._timer = timer
+    def __init__(self, component_state, component_rgb,  answers, name="Button"):
+        super().__init__(name, component_state, answers)
+        self._rbg = component_rbg
+        self._answers = answers
+        self._questions = 0
+        self._score = 0
+        self._press_count = 0
+        self._last_state = False
+        self._deadline = 0
+        self._finished = False
 
     # runs the thread
     def run(self):
         self._running = True
         # set the RGB LED color
-        self._rgb[0].value = False if self._color == "R" else True
-        self._rgb[1].value = False if self._color == "G" else True
-        self._rgb[2].value = False if self._color == "B" else True
-        while (self._running):
-            # get the pushbutton's state
-            self._value = self._component.value
-            # it is pressed
-            if (self._value):
-                # note it
-                self._pressed = True
-            # it is released
+        self._rgb[0].value = True
+        self._rgb[1].value = True
+        self._rgb[2].value = True
+        while (self._running) and not self._finished:
+            current_state = self._component.value
+            
+            #detect a new press
+            if current_state and not self._last_state:
+                if self._press_count == 0:
+                    self._press_count = 1
+                    self._deadline = time() + 0.5
+                elif self._press_count == 1 and time() <= self.deadline:
+                    self._press_count = 2
+                    
+            #wait until the button is released
+            if not current_state and self._last_state:
+                #if there were 2 presses, checl the answer
+                if self._press_count == 2:
+                    self.check_answer()
+            
+            #if the player pressed once and did not press again, count it as 1 press after 0.5 seconds
+            if self._press_count == 1 and time () > self._deadline:
+                self.check_answer()
+            
+            self_last_state = current_state
+            
+            sleep(0.02)
+            
+    def check_answer(self):
+        # true = 1 press, false = 2 presses
+        if self._press_count == 1:
+            answer = True
+        else:
+            answer = False
+        #check answer
+        if answer == self._answer[self._question]:
+            self._score +=1
+        
+        if self_question == 5:
+            self._finished = True
+            
+            if self._score >= 4:
+                self._defused = True
             else:
-                # was it previously pressed?
-                if (self._pressed):
-                    # check the release parameters
-                    # for R, nothing else is needed
-                    # for G or B, a specific digit must be in the timer (sec) when released
-                    if (not self._target or self._target in self._timer._sec):
-                        self._defused = True
-                    else:
-                        self._failed = True
-                    # note that the pushbutton was released
-                    self._pressed = False
-            sleep(0.1)
+                self._failed = True
 
     # returns the pushbutton's state as a string
     def __str__(self):
         if (self._defused):
-            return "DEFUSED"
+            return f"DEFUSED ({self._score}/5)"
+        elif self._finished:
+            return f"FAILED ({self._score}/5"
         else:
-            return str("Pressed" if self._value else "Released")
+            return f"Right answers: {self._score}"
 
 # the toggle switches phase
 class Toggles(PhaseThread):
