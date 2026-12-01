@@ -93,7 +93,7 @@ def start_game():
     #setup the keyboard questions
     setup_keyboard()
     #setup the hardware phases
-    if Rpi:
+    if RPi:
         setup_phases()
         check_phases()
 
