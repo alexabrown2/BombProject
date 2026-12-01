@@ -59,7 +59,7 @@ class Lcd(Frame):
         self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: ")
         self._lbutton.grid(row=5, column=0, columnspan=3, sticky=W)
         # the toggle switches status
-        self._ltoggles = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Toggles phase: ")
+        self._ltoggles = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Toggles phase: ", wraplength=850, justify=LEFT)
         self._ltoggles.grid(row=6, column=0, columnspan=2, sticky=W)
         # the strikes left
         self._lstrikes = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Strikes left: ")
@@ -335,16 +335,67 @@ class Button(PhaseThread):
 class Toggles(PhaseThread):
     def __init__(self, component, target, name="Toggles"):
         super().__init__(name, component, target)
-
+    #keeps track of which question the player is answering
+    self._question_number = 0
+    self._wait_for_reset= False
+    self._last_result= " "
+    self._advance_pending = False
     # runs the thread
     def run(self):
-        # TODO alexa 
-        pass
+        self._running = True
+        wait_for_reset= False #prevents multiple strikes for one incorrect attempt
+        
+        while self._running and not self._defused:
+            #read state of all foru switches
+            self._value = [pin.value for pin in self._compenent]
+            #check if all switches are off
+            all_off = not any(self._value)
+            
+            #allow another attempt after all switches are off
+            if all_off and self._wait_for_reset:
+                wait_for_reset= False
+                self._last_result= " "
+                
+                #move to next question after a correct answer
+                if self._advance_pending:
+                    self._question_number +=1
+                    self._advance_pending= False
+                    
+                    #all 5 questions answered
+                    if self._question_number == len(self._target):
+                        self._defused = True
+                
+                #check a new selection
+                elif not all_off and not self._wait_for_reset:
+                    
+                    question, correct_answer = self._target[self._question_number]
+                    
+                    correct_position= ord(correct_answer)- ord("A")
+                    
+                    expected= [ i== correct_position for i in range(4)]
+                    
+                    if self._value == expected :
+                        self._last_result = "Correct! Turn all switches OFF to move forward."
+                        self._advance_pending= True
+                        
+                    else:
+                        self._last_result= "Incorrect! 5 seconds have been deducted from your time. Reset the toggles."
+                        self._failed= True
+                        
+                sleep(0.1)
+            
 
     # returns the toggle switches state as a string
     def __str__(self):
         if (self._defused):
             return "DEFUSED"
-        else:
-            # TODO alexa
-            pass
+        question = self._target[self._question_number][0]
+        
+        if self._waiting_for_reset:
+            return( f"Question {self._question_number +1}/5: "
+                    f"{question}\n{self._last_result}"
+                    )
+       #display current question
+        return( f"Question {self._question_number +1}/5: "
+                f"{question}"
+                )

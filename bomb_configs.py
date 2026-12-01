@@ -22,6 +22,14 @@ TOY_STORY_QUESTIONS = [
     ('Which Toy Story character is mentioned earlier in the manual?', 'buzz lightyear')
 ]
 
+#QUESTIONS FOR LION KING TOGGLE PHASE
+TOGGLE_QUESTIONS = [("What is the first song that you hear in the movie?", "C"),
+                    ('Who originally came up with the phrase Hakuna Matata?', 'B'),
+                    ("What is the name of Simba's Mother?", 'A'),
+                    ("At the start of the movie, Rafiki holds up a cub on Pride Rock. Who is this cub?", "B"),
+                    ("What is Scar's relation to Simba?", "D")
+                    ]
+
 # imports
 from random import randint, shuffle, choice
 from string import ascii_uppercase
