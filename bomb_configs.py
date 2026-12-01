@@ -6,12 +6,13 @@
 
 # constants
 DEBUG = False        # debug mode?
-RPi = True           # is this running on the RPi?
+RPi = False          # is this running on the RPi?
 ANIMATE = True       # animate the LCD text?
 SHOW_BUTTONS = False # show the Pause and Quit buttons on the main LCD GUI?
 COUNTDOWN = 300      # the initial bomb countdown value (seconds)
 NUM_STRIKES = 5      # the total strikes allowed before the bomb "explodes"
 NUM_PHASES = 5       # the total number of initial active bomb phases
+INTRODUCTION = True #if we are in the introduction before the game start or not
 
 # Questions for the two keyboard rounds.
 FROZEN_QUESTIONS = [
@@ -230,3 +231,4 @@ if (DEBUG):
 boot_text = f"Disney Defusers\nSerial number: {serial}\n" \
             "Use the full keyboard to type your answers.\n" \
             "Press Enter to submit. Use Backspace to fix a mistake.\n"
+

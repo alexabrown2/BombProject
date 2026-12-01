@@ -22,12 +22,9 @@ def bootup(n=0):
             gui._lscroll["text"] = boot_text.replace("\x00", "")
         # configure the remaining GUI widgets
         gui.setup()
-        setup_keyboard()
-        # setup the phase threads, execute them, and check their statuses
-        if (RPi):
-            setup_phases()
-            check_phases()
-    # if we're animating
+
+        # connect the Start button to start_game()
+        gui._startButton.configure(command=start_game)
     else:
         # add the next character (but don't render \x00 since it specifies a longer pause)
         if (boot_text[n] != "\x00"):
@@ -90,10 +87,19 @@ def submit_answer(event=None):
         gui._lkeypad2["text"] = f"Toy Story: {toy_story.get_prompt()}"
     return "break"
 
+def start_game():
+#CREARE THE GAME GUI
+    gui.start()
+    #setup the keyboard questions
+    setup_keyboard()
+    #setup the hardware phases
+    if Rpi:
+        setup_phases()
+        check_phases()
+
 # sets up the phase threads
 def setup_phases():
     global timer, wires, button, toggles
-    
     # setup the timer thread
     timer = Timer(component_7seg, COUNTDOWN)
     # bind the 7-segment display to the LCD GUI so that it can be paused/unpaused from the GUI
@@ -238,3 +244,4 @@ gui.after(1000, bootup)
 
 # display the LCD GUI
 window.mainloop()
+

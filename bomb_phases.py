@@ -43,6 +43,16 @@ class Lcd(Frame):
 
     # sets up the LCD GUI
     def setup(self):
+        if (INTRODUCTION):
+            self._introText = Label(self, text = "Welcome to the BOMB DEFUSION")
+            self._introText.grid(row=1, column=0, columnspan=3, sticky=W)
+            self._startButton = tkinter.Button(self, bg="red", fg="black", font=("Courier New", 18), text="START", anchor=CENTER, command=self.start)
+            self._startButton.grid(row=6, column=0, pady=40)
+            
+    def start(self):
+        INTRODUCTION = False
+        self._introText.destroy()
+        self._startButton.destroy()
         # the timer
         self._ltimer = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Time left: ")
         self._ltimer.grid(row=1, column=0, columnspan=3, sticky=W)
