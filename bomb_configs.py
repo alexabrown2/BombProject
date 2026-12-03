@@ -23,7 +23,11 @@ FROZEN_QUESTIONS = [
     ('Love Is an Open Door: "You and I were just _____ to be!"', 'meant')
 ]
 TOY_STORY_QUESTIONS = [
-    ('Which Toy Story character is mentioned earlier in the manual?', 'buzz lightyear')
+    ('Which character from Toy Story was mentioned in the manual?', '4021'),
+    ('What name do the toys have written on the bottom of their feet?', '5869'),
+    ('What was the name of the scary kid who was neighbors with Andy?', '7043'),
+    ('What was the name of the cowgirl?', '2031'),
+    ('What was the name of the dinosaur?', '9201')
 ]
 
 BUTTON_ANSWERS = [False, False, True, True, False] 
@@ -235,6 +239,6 @@ if (DEBUG):
 
 # Set the opening text for the Disney game.
 boot_text = f"Disney Defusers\nSerial number: {serial}\n" \
-            "Use the full keyboard to type your answers.\n" \
-            "Press Enter to submit. Use Backspace to fix a mistake.\n"
+            "Use the keypad: letters for Frozen, codes for Toy Story.\n" \
+            "Press # to submit. Press * to delete.\n"
 
