@@ -308,14 +308,15 @@ class FrozenKeypad(PhaseThread):
         correct_answer = self._questions[self._question_number][1].lower()
 
         if answer == correct_answer:
-            # Move to the next question
-            self._question_number += 1
-
-            if self._question_number == len(self._questions):
-                self._defused = True
+            self._failed = False
         else:
-            # Incorrect answer results in a strike
             self._failed = True
+            
+        # Move to the next question
+        self._question_number += 1
+
+        if self._question_number == len(self._questions):
+            self._defused = True
 
         # Clear the input for the next attempt
         self._value = ""
@@ -520,14 +521,13 @@ class Toggles(PhaseThread):
                 self._wait_for_reset= False
                 self._last_result= " "
                 
-                #move to next question after a correct answer
-                if self._advance_pending:
-                    self._question_number +=1
-                    self._advance_pending= False
-                    
-                    #all 5 questions answered
-                    if self._question_number == len(self._target):
-                        self._defused = True
+                #move to next question after any answer
+                self._question_number +=1
+                self._advance_pending= False
+                
+                #all 5 questions answered
+                if self._question_number == len(self._target):
+                    self._defused = True
                 
             #check a new selection
             elif not all_off and not self._wait_for_reset:
