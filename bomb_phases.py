@@ -417,32 +417,6 @@ class ToyStoryKeypad(PhaseThread):
                     sleep(0.05)
             sleep(0.05)
 
-# Checks typed answers for one keyboard round.
-class KeyboardRound:
-    def __init__(self, questions):
-        self._questions = questions
-        self._question_number = 0
-        self._defused = False
-
-    # Gets the next question to show on the screen.
-    def get_prompt(self):
-        if self._defused:
-            return "DEFUSED"
-        return self._questions[self._question_number][0]
-
-    # Ignores capitals and extra spaces when checking an answer.
-    def submit(self, answer):
-        answer = " ".join(answer.lower().split())
-        if self._defused or answer == "":
-            return None
-        correct_answer = self._questions[self._question_number][1]
-        if answer != correct_answer:
-            return False
-        self._question_number += 1
-        if self._question_number == len(self._questions):
-            self._defused = True
-        return True
-
 # the jumper wires phase
 class Wires(PhaseThread):
     def __init__(self, component, target, name="Wires"):
