@@ -90,17 +90,17 @@ def setup_phases():
     timer._running = True
     timer.start()
     
-    def reveal_wire_hint(wire_number):
-        """Show one new safe-wire hint when a previous phase is competed"""
-        hints = ["Watermelon, strawberry, cherry", "Tree, wood, ground","Second color of the rainbow","theY watchE aLL the Original  shoWs."]
-        
-        if wire_number >= 1 and wire_number <= len(hints):
-            hint = hints[wire_number - 1]
+def reveal_wire_hint(wire_number):
+    """Show one new safe-wire hint when a previous phase is competed"""
+    hints = ["Watermelon, strawberry, cherry", "Tree, wood, ground","Second color of the rainbow","theY watchE aLL the Original  shoWs."]
+    
+    if wire_number >= 1 and wire_number <= len(hints):
+        hint = hints[wire_number - 1]
 
-        if hint not in wire_hint_lines:
-            wire_hint_lines.append(hint)
+    if hint not in wire_hint_lines:
+        wire_hint_lines.append(hint)
 
-        gui._lwires["text"] = "\n".join(wire_hint_lines)
+    gui._lwires["text"] = "\n".join(wire_hint_lines)
         
 
 # checks the phase threads
