@@ -235,9 +235,9 @@ class FrozenKeypad(PhaseThread):
             "4": "GHI",
             "5": "JKL",
             "6": "MNO",
-            "7": "PQRS",
+            "7": "PRS",
             "8": "TUV",
-            "9": "WXYZ"
+            "9": "WXY"
         }
 
     # Returns the current question
