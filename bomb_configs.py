@@ -30,7 +30,11 @@ TOY_STORY_QUESTIONS = [
     ('What was the name of the dinosaur?', '9201')
 ]
 
-BUTTON_ANSWERS = [False, False, True, True, False] 
+#Answers for button phase
+BUTTON_ANSWERS = [False, False, True, True, False]
+
+#Trigger wire
+wires_target = 0b00010
 
 
 #QUESTIONS FOR LION KING TOGGLE PHASE
@@ -136,7 +140,7 @@ def genSerial():
     jumper_value = int("".join([ str(n) for n in jumper_indexes ]), 2)
     # the letters indicate which jumper wires must be "cut"
     jumper_letters = [ chr(i + 65) for i, n in enumerate(jumper_indexes) if n == 1 ]
-
+    
     # form the serial number
     serial = [ str(d) for d in serial_digits ] + jumper_letters
     # and shuffle it
