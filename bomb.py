@@ -142,16 +142,23 @@ def check_phases():
     # Start each hardware phase after the previous round is complete.
     if frozen._defused and toggles.ident is None:
         frozen._running = False
-        active_phases -=1
-        
+
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            frozen._counted = True
+
         if not getattr(frozen, "_hint_shown", False):
             reveal_wire_hint(1)
             frozen._hint_shown = True
-            
+
         toggles.start()
         
     if toy_story._defused and wires.ident is None:
         gui._answer["state"] = DISABLED
+        
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            toy_story._counted = True
 
         if not getattr(toy_story, "_hint_shown", False):
             active_phases -= 1
@@ -162,6 +169,11 @@ def check_phases():
     if toggles._defused and button.ident is None:
         toggles._running = False
         active_phase -=1
+        
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            toggles._counted = True
+            
         if not getattr(toggles, "_hint_shown", False):
             reveal_wire_hint(3)
             toggles._hint_shown = True
@@ -185,9 +197,14 @@ def check_phases():
     if button._defused and toy_story.ident is None:
         button._running = False
         active_phase -=1
+        
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            button._counted = True
+            
         if not getattr(button, "_hint_shown", False):
             reveal_wire_hint(4)
-            toggles._hint_shown = True
+            button._hint_shown = True
         toy_story.start()
         
     # check the wires
