@@ -441,7 +441,7 @@ class Button(PhaseThread):
                 if self._press_count == 0:
                     self._press_count = 1
                     self._deadline = monotonic() + 0.5
-                elif self._press_count == 1 and monotonic() <= self.deadline:
+                elif self._press_count == 1 and monotonic() <= self._deadline:
                     self._press_count = 2
                     
             #wait until the button is released
