@@ -414,7 +414,7 @@ class Button(PhaseThread):
         # set the RGB LED color
         self._rgb[0].value = True
         self._rgb[1].value = True
-        self._rgb[2].value = True
+        self._rgb[2].value = False
         while self._running and not self._finished:
             current_state = self._component.value
             
@@ -439,6 +439,21 @@ class Button(PhaseThread):
             self._last_state = current_state
             
             sleep(0.02)
+    
+    def set_blue(self):
+        self._rgb[0].value = True
+        self._rgb[1].value = True
+        self._rgb[2].value = False
+
+    def set_green(self):
+        self._rgb[0].value = True
+        self._rgb[1].value = False
+        self._rgb[2].value = True
+
+    def set_red(self):
+        self._rgb[0].value = False
+        self._rgb[1].value = True
+        self._rgb[2].value = True
             
     def check_answer(self):
         if self._finished:
@@ -446,6 +461,14 @@ class Button(PhaseThread):
         
         # true = 1 press, false = 2 presses
         answer = self._press_count == 1
+        #sets button to green if player presses true, red if player presses false, blue when button is active
+        if answer:
+            self.set_green()
+        else:
+            self.set_red()
+
+        sleep(0.5)
+        self.set_blue()
         #check answer
         if answer == self._answer[self._question_number]:
             self._score +=1
