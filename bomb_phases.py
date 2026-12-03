@@ -399,7 +399,7 @@ class Wires(PhaseThread):
 class Button(PhaseThread):
     def __init__(self, component_state, component_rgb,  answers, name="Button"):
         super().__init__(name, component_state, answers)
-        self._rbg = component_rbg
+        self._rgb = component_rgb
         self._answers = answers
         self._question_number = 0
         self._score = 0
