@@ -69,7 +69,9 @@ def start_game():
 
 # sets up the phase threads
 def setup_phases():
-    global timer, wires, button, toggles
+    global timer, wires, button, toggles, wire_hint_lines
+    #set up the hint for wires after each phase
+    wire_hint_lines = []
     # setup the timer thread
     timer = Timer(component_7seg, COUNTDOWN)
     # bind the 7-segment display to the LCD GUI so that it can be paused/unpaused from the GUI
@@ -87,6 +89,20 @@ def setup_phases():
     # start the phase threads
     timer._running = True
     timer.start()
+    
+    def reveal_wire_hint(wire_number):
+        """Show one new safe-wire hint when a previous phase is competed"""
+        hint1 = "Watermelon, strawberry, cherry"
+        wire_hint_lines.append(hint1)
+        hint2 = "Tree, wood, ground"
+        wire_hint_lines.append(hint2)
+        hint3 = "Second color of the rainbow"
+        wire_hint_lines.append(hint3)
+        hint4 = "theY watchE aLL the Original  shoWs."
+        wire_hint_lines.append(hint4)
+        
+        gui_lwires["text"] = "\n".join(wire_hint_lines)
+        
 
 # checks the phase threads
 def check_phases():
@@ -122,11 +138,47 @@ def check_phases():
             strike()
             frozen._failed = False
             gui._feedback["text"] = "Incorrect answer. Try again."
+            
     # Start each hardware phase after the previous round is complete.
     if frozen._defused and toggles.ident is None:
+        frozen._running = False
+
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            frozen._counted = True
+
+        if not getattr(frozen, "_hint_shown", False):
+            reveal_wire_hint(1)
+            frozen._hint_shown = True
+
         toggles.start()
+        
+    if toy_story._defused and wires.ident is None:
+        gui._answer["state"] = DISABLED
+        
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            toy_story._counted = True
+
+        if not getattr(toy_story, "_hint_shown", False):
+            active_phases -= 1
+            reveal_wire_hint( 2)
+            toy_story._counted = True
+        wires.start()
+        
     if toggles._defused and button.ident is None:
+        toggles._running = False
+        active_phase -=1
+        
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            toggles._counted = True
+            
+        if not getattr(toggles, "_hint_shown", False):
+            reveal_wire_hint(3)
+            toggles._hint_shown = True
         button.start()
+
     # Handle each Toy Story submission before checking for completion.
     if toy_story._running:
         if toy_story._submitted:
@@ -141,6 +193,20 @@ def check_phases():
             active_phases -= 1
             gui._feedback["text"] = f"{toy_story._message} Toy Story complete!"
 
+    
+    if button._defused and toy_story.ident is None:
+        button._running = False
+        active_phase -=1
+        
+        if not getattr(frozen, "_counted", False):
+            active_phases -= 1
+            button._counted = True
+            
+        if not getattr(button, "_hint_shown", False):
+            reveal_wire_hint(4)
+            button._hint_shown = True
+        toy_story.start()
+        
     # check the wires
     if (wires._running):
         # update the GUI
@@ -154,6 +220,25 @@ def check_phases():
             strike()
             # reset the wires
             wires._failed = False
+            
+    # Check the wires phase.
+    if phase_started["wires"]:
+        gui._lwires["text"] = f"Wires: {wires}"
+
+        # Wrong wire means immediate explosion.
+        if wires._failed:
+            gui._lwires["text"] = "WRONG WIRE! THE BOMB EXPLODED."
+            turn_off()
+            gui.after(100, gui.conclusion, False)
+            return
+
+        # All correct wires have been pulled.
+        if wires._defused:
+            wires._running = False
+            phase_started["wires"] = False
+            active_phases -= 1
+            gui._lwires["text"] = "Wires: DEFUSED!"
+            
     # check the button
     if (button._running):
         # update the GUI

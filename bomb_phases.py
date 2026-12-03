@@ -421,20 +421,61 @@ class ToyStoryKeypad(PhaseThread):
 class Wires(PhaseThread):
     def __init__(self, component, target, name="Wires"):
         super().__init__(name, component, target)
-
-    # runs the thread
+        self._wire_names = ["1","2","3","4","5"]
+        self._previous_value = [True] * 5
+        
+        
     def run(self):
-        # TODO
-        pass
+        self._running = True
 
+        while self._running and not self._defused and not self._failed:
+            self._value = [pin.value for pin in self._component]
+
+            # Check whether a wire was just pulled.
+            for index in range(5):
+                if self._previous_value[index] and not self._value[index]:
+
+                    # Check whether this wire is supposed to be pulled.
+                    required_wire = bool(
+                        (self._target >> (4 - index)) & 1
+                    )
+
+                    # Wrong wire: immediately lose.
+                    if not required_wire:
+                        self._failed = True
+                        self._running = False
+                        break
+
+            if self._failed:
+                break
+
+            # Check whether all required wires have been pulled.
+            expected = [not bool((self._target >> (4 - index)) & 1) for index in range(5)]
+
+            if self._value == expected:
+                self._defused = True
+                break
+
+            # Remember the current wire positions.
+            self._previous_value = self._value[:]
+
+            sleep(0.05)
     # returns the jumper wires state as a string
     def __str__(self):
         if (self._defused):
             return "DEFUSED"
-        else:
-            # TODO
-            pass
+        if self._failed:
+            return "WRONG WIRE - EXPLODED"
 
+        connected = ["Wire " + name for name, pin in zip(self._wire_names, self._component) if pin.value]
+        
+        if len(connected) == 5:
+            return "All wires connected"
+
+        if not connected:
+            return "No wires connected"
+
+        return "Connected: " + ", ".join(connected)
 # the pushbutton phase
 class Button(PhaseThread):
     def __init__(self, component_state, component_rgb,  answers, name="Button"):
