@@ -368,6 +368,69 @@ class FrozenKeypad(PhaseThread):
             return "DEFUSED"
         return self.get_input()
 
+# Uses four-digit codes from the manual for the Toy Story round.
+class ToyStoryKeypad(PhaseThread):
+    def __init__(self, component, questions, name="Toy Story Keypad"):
+        super().__init__(name, component, questions)
+        self._questions = questions
+        self._question_number = 0
+        self._value = ""
+        self._submitted = False
+        self._message = "Find the answer in the manual's code table."
+
+    def get_prompt(self):
+        if self._defused:
+            return "Complete"
+        question = self._questions[self._question_number][0]
+        return f"Question {self._question_number + 1}/{len(self._questions)}: {question}"
+
+    def get_input(self):
+        return self._value
+
+    # Keeps the code as text so a starting zero is not lost.
+    def _process_key(self, key):
+        if not self._running or self._defused or self._submitted:
+            return
+        key = str(key)
+        if key == "*":
+            self._value = self._value[:-1]
+        elif key == "#":
+            if len(self._value) != 4:
+                self._message = "Enter four digits before submitting."
+                return
+            self._failed = self._value != self._questions[self._question_number][1]
+            self._submitted = True
+        elif key in "0123456789" and len(key) == 1:
+            if len(self._value) < 4:
+                self._value += key
+            else:
+                self._message = "Four digits entered. Use * to correct or # to submit."
+
+    # Called after the main program handles the answer and any strike.
+    def next_question(self):
+        if not self._submitted:
+            return
+        self._message = "Incorrect code. One strike." if self._failed else "Correct!"
+        self._question_number += 1
+        self._value = ""
+        self._failed = False
+        if self._question_number == len(self._questions):
+            self._defused = True
+        self._submitted = False
+
+    def run(self):
+        # Ignore a key held down before this round started.
+        while self._running and self._component.pressed_keys:
+            sleep(0.05)
+        while self._running and not self._defused:
+            keys = self._component.pressed_keys
+            if keys:
+                self._process_key(keys[0])
+                # A held key should count as only one press.
+                while self._running and self._component.pressed_keys:
+                    sleep(0.05)
+            sleep(0.05)
+
 # Checks typed answers for one keyboard round.
 class KeyboardRound:
     def __init__(self, questions):

@@ -36,12 +36,13 @@ def bootup(n=0):
 # Sets up Carter's two keyboard rounds.
 # Sets up the Frozen physical keypad
 def setup_keyboard():
-    global frozen
+    global frozen, toy_story
     
     if RPi: 
         # Create the Frozen keypad phase
         frozen = FrozenKeypad(component_keypad, FROZEN_QUESTIONS)
         frozen.start()
+        toy_story = ToyStoryKeypad(component_keypad, TOY_STORY_QUESTIONS)
         
         # Display the first Frozen question
         gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
@@ -126,6 +127,20 @@ def check_phases():
         toggles.start()
     if toggles._defused and button.ident is None:
         button.start()
+    # Handle each Toy Story submission before checking for completion.
+    if toy_story._running:
+        if toy_story._submitted:
+            if toy_story._failed:
+                strike()
+            toy_story.next_question()
+        gui._lkeypad2["text"] = f"Toy Story: {toy_story.get_prompt()}"
+        gui._feedback["text"] = (f"{toy_story._message} Code: {toy_story.get_input()}\n"
+                                 "# submits; * deletes.")
+        if toy_story._defused:
+            toy_story._running = False
+            active_phases -= 1
+            gui._feedback["text"] = f"{toy_story._message} Toy Story complete!"
+
     # check the wires
     if (wires._running):
         # update the GUI
@@ -176,6 +191,13 @@ def check_phases():
         # stop checking phases
         return
 
+    # Share the physical keypad only after the earlier phases finish.
+    if button._defused and not frozen.is_alive() and toy_story.ident is None:
+        toy_story._running = True
+        toy_story.start()
+    if toy_story._defused and wires.ident is None:
+        wires.start()
+
     # the bomb has been successfully defused!
     if (active_phases == 0):
         # turn off the bomb and render the conclusion GUI
@@ -198,7 +220,8 @@ def strike():
 def turn_off():
     # stop all threads
     timer._running = False
-    gui._answer["state"] = DISABLED
+    frozen._running = False
+    toy_story._running = False
     wires._running = False
     button._running = False
     toggles._running = False
