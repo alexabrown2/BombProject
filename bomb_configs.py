@@ -17,7 +17,10 @@ INTRODUCTION = True #if we are in the introduction before the game start or not
 # Questions for the two keyboard rounds.
 FROZEN_QUESTIONS = [
     ('Let It Go: "The _____ never bothered me anyway."', 'cold'),
-    ('Do You Want to Build a Snowman: "Or ride our _____ around the halls?"', 'bikes')
+    ('Do You Want to Build a Snowman: "Or ride our _____ around the halls?"', 'bikes'),
+    ('For the First Time in Forever: "I wanna stuff some chocolate in my ____"', 'face'),
+    ("In Summer: \"Oh, the sky will be ____, and you guys'll be there too\"", 'blue'),
+    ('Love Is an Open Door: "You and I were just _____ to be!"', 'meant')
 ]
 TOY_STORY_QUESTIONS = [
     ('Which Toy Story character is mentioned earlier in the manual?', 'buzz lightyear')
