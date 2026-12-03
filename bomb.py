@@ -155,7 +155,7 @@ def check_phases():
     if toy_story._defused and wires.ident is None:
         gui._answer["state"] = DISABLED
         
-        if not getattr(frozen, "_counted", False):
+        if not getattr(toy_story, "_counted", False):
             active_phases -= 1
             toy_story._counted = True
 
@@ -169,7 +169,7 @@ def check_phases():
         toggles._running = False
         active_phases -=1
         
-        if not getattr(frozen, "_counted", False):
+        if not getattr(toggles, "_counted", False):
             active_phases -= 1
             toggles._counted = True
             
@@ -197,7 +197,7 @@ def check_phases():
         button._running = False
         active_phases -=1
         
-        if not getattr(frozen, "_counted", False):
+        if not getattr(button, "_counted", False):
             active_phases -= 1
             button._counted = True
             
