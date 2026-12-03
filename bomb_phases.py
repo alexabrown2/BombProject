@@ -545,7 +545,7 @@ class Button(PhaseThread):
         #sets button to green if player presses true, red if player presses false, blue when button is active
         if answer:
             self.set_green()
-        elif answer == 2:
+        else:
             self.set_red()
 
         sleep(0.5)
