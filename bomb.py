@@ -167,7 +167,7 @@ def check_phases():
         
     if toggles._defused and button.ident is None:
         toggles._running = False
-        active_phase -=1
+        active_phases -=1
         
         if not getattr(frozen, "_counted", False):
             active_phases -= 1
@@ -195,7 +195,7 @@ def check_phases():
     
     if button._defused and toy_story.ident is None:
         button._running = False
-        active_phase -=1
+        active_phases -=1
         
         if not getattr(frozen, "_counted", False):
             active_phases -= 1
