@@ -401,7 +401,7 @@ class Button(PhaseThread):
         super().__init__(name, component_state, answers)
         self._rbg = component_rbg
         self._answers = answers
-        self._questions = 0
+        self._question_number = 0
         self._score = 0
         self._press_count = 0
         self._last_state = False
@@ -415,15 +415,15 @@ class Button(PhaseThread):
         self._rgb[0].value = True
         self._rgb[1].value = True
         self._rgb[2].value = True
-        while (self._running) and not self._finished:
+        while self._running and not self._finished:
             current_state = self._component.value
             
             #detect a new press
             if current_state and not self._last_state:
                 if self._press_count == 0:
                     self._press_count = 1
-                    self._deadline = time() + 0.5
-                elif self._press_count == 1 and time() <= self.deadline:
+                    self._deadline = monotonic() + 0.5
+                elif self._press_count == 1 and monotonic() <= self.deadline:
                     self._press_count = 2
                     
             #wait until the button is released
@@ -433,24 +433,27 @@ class Button(PhaseThread):
                     self.check_answer()
             
             #if the player pressed once and did not press again, count it as 1 press after 0.5 seconds
-            if self._press_count == 1 and time () > self._deadline:
+            if self._press_count == 1 and monotonic() > self._deadline:
                 self.check_answer()
             
-            self_last_state = current_state
+            self._last_state = current_state
             
             sleep(0.02)
             
     def check_answer(self):
-        # true = 1 press, false = 2 presses
-        if self._press_count == 1:
-            answer = True
-        else:
-            answer = False
-        #check answer
-        if answer == self._answer[self._question]:
-            self._score +=1
+        if self._finished:
+            return
         
-        if self_question == 5:
+        # true = 1 press, false = 2 presses
+        answer = self._press_count == 1
+        #check answer
+        if answer == self._answer[self._question_number]:
+            self._score +=1
+            
+        self._question_number +=1
+        self._press_count = 0
+        
+        if self_question_number >= len(self._answers):
             self._finished = True
             
             if self._score >= 4:
@@ -463,9 +466,9 @@ class Button(PhaseThread):
         if (self._defused):
             return f"DEFUSED ({self._score}/5)"
         elif self._finished:
-            return f"FAILED ({self._score}/5"
+            return f"FAILED ({self._score}/5)"
         else:
-            return f"Right answers: {self._score}"
+            return f"Right answers: {self._question_number+1}/5"
 
 # the toggle switches phase
 class Toggles(PhaseThread):
