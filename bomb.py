@@ -222,22 +222,12 @@ def check_phases():
             wires._failed = False
             
     # Check the wires phase.
-    if phase_started["wires"]:
+    if wires._running:
         gui._lwires["text"] = f"Wires: {wires}"
 
-        # Wrong wire means immediate explosion.
-        if wires._failed:
-            gui._lwires["text"] = "WRONG WIRE! THE BOMB EXPLODED."
-            turn_off()
-            gui.after(100, gui.conclusion, False)
-            return
-
-        # All correct wires have been pulled.
         if wires._defused:
             wires._running = False
-            phase_started["wires"] = False
             active_phases -= 1
-            gui._lwires["text"] = "Wires: DEFUSED!"
             
     # check the button
     if (button._running):
