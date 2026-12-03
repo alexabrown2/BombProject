@@ -77,6 +77,7 @@ def setup_phases():
     wires = Wires(component_wires, wires_target)
     # setup the pushbutton thread
     button = Button(component_button_state, component_button_RGB, BUTTON_ANSWERS)
+    button.set_blue()
     # bind the pushbutton to the LCD GUI so that its LED can be turned off when we quit
     gui.setButton(button)
     # setup the toggle switches thread

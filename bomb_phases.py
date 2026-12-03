@@ -411,6 +411,7 @@ class Button(PhaseThread):
     # runs the thread
     def run(self):
         self._running = True
+        self.set_blue()
         # set the RGB LED color
         self._rgb[0].value = True
         self._rgb[1].value = True
@@ -510,7 +511,7 @@ class Toggles(PhaseThread):
 
         while self._running and not self._defused:
             #read state of all foru switches
-            self._value = [pin.value for pin in self._compenent]
+            self._value = [pin.value for pin in self._component]
             #check if all switches are off
             all_off = not any(self._value)
             
@@ -557,7 +558,7 @@ class Toggles(PhaseThread):
         
         question = self._target[self._question_number][0]
         
-        if self._waiting_for_reset:
+        if self._wait_for_reset:
             return(
                     f"Question {self._question_number +1}/5: "
                     f"{question}\n{self._last_result}"
