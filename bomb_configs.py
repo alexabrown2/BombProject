@@ -23,9 +23,8 @@ TOY_STORY_QUESTIONS = [
     ('Which Toy Story character is mentioned earlier in the manual?', 'buzz lightyear')
 ]
 
-
-
 BUTTON_ANSWERS = [False, False, True, True, False] 
+
 
 #QUESTIONS FOR LION KING TOGGLE PHASE
 TOGGLE_QUESTIONS = [("What is the first song that you hear in the movie?", "C"),
@@ -34,7 +33,6 @@ TOGGLE_QUESTIONS = [("What is the first song that you hear in the movie?", "C"),
                     ("At the start of the movie, Rafiki holds up a cub on Pride Rock. Who is this cub?", "B"),
                     ("What is Scar's relation to Simba?", "D")
                     ]
-
 
 # imports
 from random import randint, shuffle, choice
