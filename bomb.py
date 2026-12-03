@@ -95,7 +95,7 @@ def setup_phases():
         hints = ["Watermelon, strawberry, cherry", "Tree, wood, ground","Second color of the rainbow","theY watchE aLL the Original  shoWs."]
         
         if wire_number >= 1 and wire_number <= len(hints):
-        hint = hints[wire_number - 1]
+            hint = hints[wire_number - 1]
 
         if hint not in wire_hint_lines:
             wire_hint_lines.append(hint)
