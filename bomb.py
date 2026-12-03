@@ -138,6 +138,7 @@ def check_phases():
             strike()
             frozen._failed = False
             gui._feedback["text"] = "Incorrect answer. Try again."
+            
     # Start each hardware phase after the previous round is complete.
     if frozen._defused and toggles.ident is None:
         frozen._running = False
@@ -152,7 +153,7 @@ def check_phases():
     if toy_story._defused and wires.ident is None:
         gui._answer["state"] = DISABLED
 
-        if not getattr(toy_story, "_counted", False):
+        if not getattr(toy_story, "_hint_shown", False):
             active_phases -= 1
             reveal_wire_hint( 2)
             toy_story._counted = True
@@ -165,7 +166,7 @@ def check_phases():
             reveal_wire_hint(3)
             toggles._hint_shown = True
         button.start()
-<<<<<<< Updated upstream
+
     # Handle each Toy Story submission before checking for completion.
     if toy_story._running:
         if toy_story._submitted:
@@ -180,7 +181,6 @@ def check_phases():
             active_phases -= 1
             gui._feedback["text"] = f"{toy_story._message} Toy Story complete!"
 
-=======
     
     if button._defused and toy_story.ident is None:
         button._running = False
@@ -190,7 +190,6 @@ def check_phases():
             toggles._hint_shown = True
         toy_story.start()
         
->>>>>>> Stashed changes
     # check the wires
     if (wires._running):
         # update the GUI
