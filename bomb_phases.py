@@ -494,7 +494,7 @@ class Button(PhaseThread):
         self._question_number +=1
         self._press_count = 0
         
-        if self_question_number >= len(self._answers):
+        if self._question_number >= len(self._answers):
             self._finished = True
             
             if self._score >= 4:
