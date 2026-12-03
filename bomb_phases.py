@@ -517,7 +517,7 @@ class Toggles(PhaseThread):
             
             #allow another attempt after all switches are off
             if all_off and self._wait_for_reset:
-                wait_for_reset= False
+                self._wait_for_reset= False
                 self._last_result= " "
                 
                 #move to next question after a correct answer
