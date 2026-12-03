@@ -50,7 +50,7 @@ def setup_keyboard():
         gui._lkeypad2["text"] = "Toy Story: waiting"
 
         # Display keypad instructions
-        gui._feedback["text"] = "Use the keypad to enter your answer. # submits; * deletes."
+        #gui._feedback["text"] = "Use the keypad to enter your answer. # submits; * deletes."
 
 def start_game():
 #CREATE THE GAME GUI

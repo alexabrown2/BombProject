@@ -70,11 +70,27 @@ class Lcd(Frame):
         self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: ")
         self._lbutton.grid(row=5, column=0, columnspan=3, sticky=W)
         # the toggle switches status
-        self._ltoggles = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Toggles phase: ", wraplength=850, justify=LEFT)
-        self._ltoggles.grid(row=6, column=0, columnspan=2, sticky=W)
+        # the toggle switches status
+        self._ltoggles = Label(
+            self,
+            bg="light blue",
+            fg="blue",
+            font=("Courier New", 18),
+            text="Toggles: waiting",
+            wraplength=700,
+            justify=LEFT
+        )
+        self._ltoggles.grid(row=6, column=0, columnspan=3, sticky=W)
         # the strikes left
-        self._lstrikes = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Strikes left: ")
-        self._lstrikes.grid(row=5, column=2, sticky=W)
+        # the strikes left
+        self._lstrikes = Label(
+            self,
+            bg="light blue",
+            fg="blue",
+            font=("Courier New", 18),
+            text="Strikes left: "
+        )
+        self._lstrikes.grid(row=7, column=0, columnspan=3, sticky=W)
         self._feedback = Label(self, bg="light blue", fg="blue", font=("Courier New", 14), text="", wraplength=700, justify=LEFT)
         self._feedback.grid(row=8, column=0, columnspan=3, sticky=W)
         if (SHOW_BUTTONS):
@@ -552,19 +568,21 @@ class Toggles(PhaseThread):
             
 
     # returns the toggle switches state as a string
+        # returns the toggle switches state as a string
     def __str__(self):
-        if (self._defused):
+        if self._defused:
             return "DEFUSED"
-        
+
         question = self._target[self._question_number][0]
-        
+
         if self._wait_for_reset:
-            return(
-                    f"Question {self._question_number +1}/5: "
-                    f"{question}\n{self._last_result}"
+            return (
+                f"Question {self._question_number + 1}/5:\n"
+                f"{question}\n"
+                f"{self._last_result}"
             )
-       #display current question
-        return(
-                f"Question {self._question_number +1}/5: "
-                f"{question}"
+
+        return (
+            f"Question {self._question_number + 1}/5:\n"
+            f"{question}"
         )
