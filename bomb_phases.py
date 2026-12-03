@@ -573,7 +573,7 @@ class Button(PhaseThread):
         elif self._finished:
             return f"FAILED ({self._score}/5)"
         else:
-            return f"Question: {self._question_number+1}/5"
+            return f"Question: {self._question_number+1}"
 
 # the toggle switches phase
 class Toggles(PhaseThread):
