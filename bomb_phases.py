@@ -488,7 +488,7 @@ class Button(PhaseThread):
         sleep(0.5)
         self.set_blue()
         #check answer
-        if answer == self._answer[self._question_number]:
+        if answer == self._answers[self._question_number]:
             self._score +=1
             
         self._question_number +=1
