@@ -92,7 +92,7 @@ def setup_phases():
     
 def reveal_wire_hint(wire_number):
     """Show one new safe-wire hint when a previous phase is competed"""
-    hints = ["Watermelon, strawberry, cherry", "Tree, wood, ground","Second color of the rainbow","theY watchE aLL the Original  shoWs."]
+    hints = ["HINT: Watermelon, strawberry, cherry", "HINT: Tree, wood, ground","HINT: Second color of the rainbow","HINT: theY watchE aLL the Original  shoWs."]
     
     if wire_number >= 1 and wire_number <= len(hints):
         hint = hints[wire_number - 1]
