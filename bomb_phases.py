@@ -64,32 +64,18 @@ class Lcd(Frame):
         self._lkeypad2 = Label(self, bg="light blue", fg="blue", font= ("Courier New", 18), text= "Toy Story: waiting", wraplength=700, justify=LEFT)
         self._lkeypad2.grid(row=3, column=0, columnspan= 3, sticky=W)
         # the jumper wires status
-        self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: ")
+        self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting")
         self._lwires.grid(row=4, column=0, columnspan=3, sticky=W)
         # the pushbutton status
-        self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: ")
+        self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: waiting")
         self._lbutton.grid(row=5, column=0, columnspan=3, sticky=W)
         # the toggle switches status
         # the toggle switches status
-        self._ltoggles = Label(
-            self,
-            bg="light blue",
-            fg="blue",
-            font=("Courier New", 18),
-            text="Toggles: waiting",
-            wraplength=700,
-            justify=LEFT
-        )
+        self._ltoggles = Label(self,bg="light blue",fg="blue",font=("Courier New", 18),text="Toggles: waiting",wraplength=700,justify=LEFT)
         self._ltoggles.grid(row=6, column=0, columnspan=3, sticky=W)
         # the strikes left
         # the strikes left
-        self._lstrikes = Label(
-            self,
-            bg="light blue",
-            fg="blue",
-            font=("Courier New", 18),
-            text="Strikes left: "
-        )
+        self._lstrikes = Label(self,bg="light blue",fg="blue",font=("Courier New", 18),text="Strikes left: ")
         self._lstrikes.grid(row=7, column=0, columnspan=3, sticky=W)
         self._feedback = Label(self, bg="light blue", fg="blue", font=("Courier New", 14), text="", wraplength=700, justify=LEFT)
         self._feedback.grid(row=8, column=0, columnspan=3, sticky=W)
@@ -259,7 +245,7 @@ class FrozenKeypad(PhaseThread):
     # Returns the current question
     def get_prompt(self):
         if self._defused:
-            return "Complete"
+            return "DEFUSED"
         return self._questions[self._question_number][0]
 
     # Returns the word currently being entered
@@ -380,7 +366,7 @@ class ToyStoryKeypad(PhaseThread):
 
     def get_prompt(self):
         if self._defused:
-            return "Complete"
+            return "DEFUSED"
         question = self._questions[self._question_number][0]
         return f"Question {self._question_number + 1}/{len(self._questions)}: {question}"
 
@@ -441,7 +427,7 @@ class KeyboardRound:
     # Gets the next question to show on the screen.
     def get_prompt(self):
         if self._defused:
-            return "Complete"
+            return "DEFUSED"
         return self._questions[self._question_number][0]
 
     # Ignores capitals and extra spaces when checking an answer.
