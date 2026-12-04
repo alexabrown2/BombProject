@@ -100,7 +100,7 @@ def reveal_wire_hint(wire_number):
     if hint not in wire_hint_lines:
         wire_hint_lines.append(hint)
 
-    gui._lwires["text"] = "\n".join(wire_hint_lines)
+    gui._lhints["text"] = "Hints:|n"+"\n".join(wire_hint_lines)
         
 
 # checks the phase threads
@@ -123,30 +123,28 @@ def check_phases():
         # Update the LCD with the current question and entered answer
         gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
 
-        # Display the letters currently entered
-        gui._feedback["text"] = f"Answer: {frozen.get_input()}"
-
         # The Frozen phase is complete
-        if frozen._defused:
-            frozen._running = False
-            active_phases -= 1
-            gui._feedback["text"] = "Frozen complete!"
-
-        # An incorrect answer results in a strike
-        elif frozen._failed:
+        if frozen._failed:
             strike()
             frozen._failed = False
+            frozen._show_error = True
             gui._feedback["text"] = "Incorrect answer. Try again."
+            gui.after(1500, lambda: setattr(frozen, "_show_error", False))
+            
+        elif not getattr(frozen, "_show_error", False):
+            gui._feedback["text"] = f"Answer: {frozen.get_input()}"
             
     # Start each hardware phase after the previous round is complete.
     if frozen._defused and toggles.ident is None:
         frozen._running = False
+        gui._lkeypad["text"] = f"Frozen: {frosen.get_prompt()}"
+        gui._feedback["text"] = ""
 
         if not getattr(frozen, "_counted", False):
             active_phases -= 1
             frozen._counted = True
 
-        if not getattr(frozen, "_hint_shown", False):
+        if frozen._score >= 4 and not getattr(frozen, "_hint_shown", False):
             reveal_wire_hint(1)
             frozen._hint_shown = True
 

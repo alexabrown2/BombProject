@@ -62,23 +62,25 @@ class Lcd(Frame):
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
         #the keypad passphrase 2 - added
         self._lkeypad2 = Label(self, bg="light blue", fg="blue", font= ("Courier New", 18), text= "Toy Story: waiting", wraplength=700, justify=LEFT)
-        self._lkeypad2.grid(row=3, column=0, columnspan= 3, sticky=W)
+        self._lkeypad2.grid(row=4, column=0, columnspan= 3, sticky=W)
         # the jumper wires status
         self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting")
-        self._lwires.grid(row=4, column=0, columnspan=3, sticky=W)
+        self._lwires.grid(row=5, column=0, columnspan=3, sticky=W)
         # the pushbutton status
         self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: waiting")
-        self._lbutton.grid(row=5, column=0, columnspan=3, sticky=W)
+        self._lbutton.grid(row=6, column=0, columnspan=3, sticky=W)
         # the toggle switches status
         # the toggle switches status
         self._ltoggles = Label(self,bg="light blue",fg="blue",font=("Courier New", 18),text="Toggles: waiting",wraplength=700,justify=LEFT)
-        self._ltoggles.grid(row=6, column=0, columnspan=3, sticky=W)
+        self._ltoggles.grid(row=7, column=0, columnspan=3, sticky=W)
         # the strikes left
         # the strikes left
-        self._lstrikes = Label(self,bg="light blue",fg="blue",font=("Courier New", 18),text="Strikes left: ")
-        self._lstrikes.grid(row=7, column=0, columnspan=3, sticky=W)
+        self._lstrikes = Label(self,bg="light blue",fg="red",font=("Courier New", 18),text="Strikes left: ")
+        self._lstrikes.grid(row=8, column=0, columnspan=3, sticky=W)
+        self._lhints = Label(self, bg="light blue", fg="green", font=("Courier New",14), text= "Hints: ", wraplength=700, justify=LEFT)
+        self._hints.grid(row=9, coulmn=0, coulmnspan=3, sticky=W)
         self._feedback = Label(self, bg="light blue", fg="blue", font=("Courier New", 14), text="", wraplength=700, justify=LEFT)
-        self._feedback.grid(row=8, column=0, columnspan=3, sticky=W)
+        self._feedback.grid(row=3, column=0, columnspan=3, sticky=W)
         if (SHOW_BUTTONS):
             # the pause button (pauses the timer)
             self._bpause = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Pause", anchor=CENTER, command=self.pause)
@@ -112,6 +114,7 @@ class Lcd(Frame):
         self._lbutton.destroy()
         self._ltoggles.destroy()
         self._lstrikes.destroy()
+        self._lhints.destroy()
         if (SHOW_BUTTONS):
             self._bpause.destroy()
             self._bquit.destroy()
@@ -217,6 +220,7 @@ class FrozenKeypad(PhaseThread):
         self._questions = questions
         self._question_number = 0
         self._score=0
+        self._finished = False
 
         # Store the letters entered by the player
         self._value = ""
@@ -246,7 +250,11 @@ class FrozenKeypad(PhaseThread):
     # Returns the current question
     def get_prompt(self):
         if self._defused:
-            return "DEFUSED"
+            if self._score >= 4: 
+                return "DEFUSED"
+            else:
+                return f"FAILED ({self._score}/5)"
+            
         return self._questions[self._question_number][0]
 
     # Returns the word currently being entered
@@ -321,6 +329,9 @@ class FrozenKeypad(PhaseThread):
 
         if self._question_number == len(self._questions):
             self._defused = True
+            
+            if self._score >= 4:
+                self._defused = True
 
         # Clear the input for the next attempt
         self._value = ""
@@ -331,7 +342,7 @@ class FrozenKeypad(PhaseThread):
     def run(self):
         self._running = True
 
-        while self._running and not self._defused:
+        while self._running and not self._finished:
             pressed_keys = self._component.pressed_keys
 
             if pressed_keys:
@@ -352,8 +363,9 @@ class FrozenKeypad(PhaseThread):
 
     # Returns the current keypad status
     def __str__(self):
-        if self._defused:
-            return "DEFUSED"
+        if self._finished:
+            return self.get_prompt()
+        
         return self.get_input()
 
 # Uses four-digit codes from the manual for the Toy Story round.
