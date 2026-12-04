@@ -79,7 +79,7 @@ def setup_phases():
     # setup the jumper wires thread
     wires = Wires(component_wires, wires_target)
     # setup the pushbutton thread
-    button = Button(component_button_state, component_button_RGB, BUTTON_ANSWERS)
+    button = Button(component_button_state, component_button_RGB, BUTTON_ANSWERS, BUTTON_QUESTIONS)
     button.set_blue()
     # bind the pushbutton to the LCD GUI so that its LED can be turned off when we quit
     gui.setButton(button)
@@ -121,8 +121,12 @@ def check_phases():
         # Check the Frozen keypad
     if frozen._running:
         # Update the LCD with the current question and entered answer
-        gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
-
+        if frozen._finished:
+            gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
+            gui._lfrozen_question["text"] = ""
+        else:
+            gui._lkeypad["text"] = "Frozen:"
+            gui._lfrozen_question["text"] = frozen.get_prompt()
         # The Frozen phase is complete
         if frozen._failed:
             strike()
@@ -135,9 +139,9 @@ def check_phases():
             gui._feedback["text"] = f"Answer: {frozen.get_input()}"
             
     # Start each hardware phase after the previous round is complete.
-    if frozen._defused and toggles.ident is None:
+    if frozen._finished and toggles.ident is None:
         frozen._running = False
-        gui._lkeypad["text"] = f"Frozen: {frosen.get_prompt()}"
+        gui._lkeypad["text"] = f"Frozen: {frozen.get_prompt()}"
         gui._feedback["text"] = ""
 
         if not getattr(frozen, "_counted", False):
@@ -150,28 +154,25 @@ def check_phases():
 
         toggles.start()
         
-    if toy_story._defused and wires.ident is None:
-        gui._answer["state"] = DISABLED
+    if toy_story._finished and wires.ident is None:
         
         if not getattr(toy_story, "_counted", False):
             active_phases -= 1
             toy_story._counted = True
 
-        if not getattr(toy_story, "_hint_shown", False):
-            active_phases -= 1
+        if toy_story._score >=4 and not getattr(toy_story, "_hint_shown", False):
             reveal_wire_hint( 2)
-            toy_story._counted = True
+            toy_story._hint_shown = True
         wires.start()
         
-    if toggles._defused and button.ident is None:
+    if toggles._finished and button.ident is None:
         toggles._running = False
-        active_phases -=1
         
         if not getattr(toggles, "_counted", False):
             active_phases -= 1
             toggles._counted = True
             
-        if not getattr(toggles, "_hint_shown", False):
+        if toggles._score >= 4 and not getattr(toggles, "_hint_shown", False):
             reveal_wire_hint(3)
             toggles._hint_shown = True
         button.start()
@@ -182,14 +183,19 @@ def check_phases():
             if toy_story._failed:
                 strike()
             toy_story.next_question()
-        gui._lkeypad2["text"] = f"Toy Story: {toy_story.get_prompt()}"
-        gui._feedback["text"] = (f"{toy_story._message} Code: {toy_story.get_input()}\n"
-                                 "# submits; * deletes.")
-        if toy_story._defused:
-            toy_story._running = False
-            active_phases -= 1
-            gui._feedback["text"] = f"{toy_story._message} Toy Story complete!"
-
+        if toy_story._finished:
+            toy_story._running= False
+            gui._lkeypad2["text"] = f"Toy Story: {toy_story.get_prompt()}"
+            gui._ltoystory_question["text"] = ""
+            gui._feedback["text"] = ""
+        else:
+            gui._lkeypad2["text"]="Toy Story:"
+            gui._ltoystory_question["text"] = toy_story.get_prompt()
+            
+            gui._feedback["text"] = (
+                f"{toy_story._message} Code: {toy_story.get_input()}\n"
+                "# submits; * deletes."
+            )
     
     if button._finished and toy_story.ident is None:
         button._running = False
@@ -217,38 +223,33 @@ def check_phases():
             strike()
             # reset the wires
             wires._failed = False
-            
-    # Check the wires phase.
-    if wires._running:
-        gui._lwires["text"] = f"Wires: {wires}"
-
-        if wires._defused:
-            wires._running = False
-            active_phases -= 1
-            
+         
     # check the button
-    if (button._running):
-        # update the GUI
-        gui._lbutton["text"] = f"Button: {button}"
-        # the phase is defused -> stop the thread
-        if (button._defused):
-            button._running = False
-            active_phases -= 1
-        # the phase has failed -> strike
-        elif (button._failed):
+    if button._running:
+        if button._finished:
+            # update the GUI
+            gui._lbutton["text"] = f"Button: {button}"
+            gui._lbutton_question["text"]=""
+        else:
+            gui._lbutton["text"]="Button:"
+            gui._lbutton_question["text"]=str(button)
+        
+        if button._failed:
             strike()
-            # reset the button
             button._failed = False
+
     # check the toggles
-    if (toggles._running):
-        # update the GUI
-        gui._ltoggles["text"] = f"Toggles: {toggles}"
-        # the phase is defused -> stop the thread
-        if (toggles._defused):
-            toggles._running = False
-            active_phases -= 1
+    if toggles._running:
+        if toggles._finished:
+            # update the GUI
+            gui._ltoggles["text"] = f"Toggles: {toggles}"
+            gui._ltoggle_question["text"] = ""
+        else:
+            gui._ltoggles["text"]= "Toggles:"
+            gui._ltoggle_question["text"] = str(toggles)
+
         # the phase has failed -> strike
-        elif (toggles._failed):
+        if toggles._failed:
             strike()
             # reset the toggles
             toggles._failed = False

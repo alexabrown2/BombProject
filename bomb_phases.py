@@ -60,27 +60,45 @@ class Lcd(Frame):
         # the keypad passphrase
         self._lkeypad = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Frozen: waiting", wraplength=700, justify=LEFT)
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
+        # Frozen question (purple)
+        self._lfrozen_question = Label(self, bg="light blue", fg="purple",
+                                       font=("Courier New", 18),
+                                       text="", wraplength=700, justify=LEFT)
+        self._lfrozen_question.grid(row=3, column=0, columnspan=3, sticky=W)
         #the keypad passphrase 2 - added
         self._lkeypad2 = Label(self, bg="light blue", fg="blue", font= ("Courier New", 18), text= "Toy Story: waiting", wraplength=700, justify=LEFT)
-        self._lkeypad2.grid(row=4, column=0, columnspan= 3, sticky=W)
+        self._lkeypad2.grid(row=8, column=0, columnspan= 3, sticky=W)
+        # Toy Story question (purple)
+        self._ltoystory_question = Label(self, bg="light blue", fg="purple",
+                                         font=("Courier New", 18),
+                                         text="", wraplength=700, justify=LEFT)
+        self._ltoystory_question.grid(row=9, column=0, columnspan=3, sticky=W)
         # the jumper wires status
         self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting")
-        self._lwires.grid(row=5, column=0, columnspan=3, sticky=W)
+        self._lwires.grid(row=10, column=0, columnspan=3, sticky=W)
         # the pushbutton status
         self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: waiting")
         self._lbutton.grid(row=6, column=0, columnspan=3, sticky=W)
-        # the toggle switches status
+        # Button question (purple)
+        self._lbutton_question = Label(self, bg="light blue", fg="purple",
+                                       font=("Courier New", 18),
+                                       text="", wraplength=700, justify=LEFT)
+        self._lbutton_question.grid(row=7, column=0, columnspan=3, sticky=W)
         # the toggle switches status
         self._ltoggles = Label(self,bg="light blue",fg="blue",font=("Courier New", 18),text="Toggles: waiting",wraplength=700,justify=LEFT)
-        self._ltoggles.grid(row=7, column=0, columnspan=3, sticky=W)
-        # the strikes left
+        self._ltoggles.grid(row=4, column=0, columnspan=3, sticky=W)
+        # Toggles question (purple)
+        self._ltoggle_question = Label(self, bg="light blue", fg="purple",
+                                       font=("Courier New", 18),
+                                       text="", wraplength=700, justify=LEFT)
+        self._ltoggle_question.grid(row=5, column=0, columnspan=3, sticky=W)
         # the strikes left
         self._lstrikes = Label(self,bg="light blue",fg="red",font=("Courier New", 18),text="Strikes left: ")
-        self._lstrikes.grid(row=8, column=0, columnspan=3, sticky=W)
+        self._lstrikes.grid(row=11, column=0, columnspan=3, sticky=W)
         self._lhints = Label(self, bg="light blue", fg="green", font=("Courier New",14), text= "Hints: ", wraplength=700, justify=LEFT)
-        self._hints.grid(row=9, coulmn=0, coulmnspan=3, sticky=W)
+        self._lhints.grid(row=12, coulmn=0, coulmnspan=3, sticky=W)
         self._feedback = Label(self, bg="light blue", fg="blue", font=("Courier New", 14), text="", wraplength=700, justify=LEFT)
-        self._feedback.grid(row=3, column=0, columnspan=3, sticky=W)
+        self._feedback.grid(row=13, column=0, columnspan=3, sticky=W)
         if (SHOW_BUTTONS):
             # the pause button (pauses the timer)
             self._bpause = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Pause", anchor=CENTER, command=self.pause)
@@ -110,9 +128,13 @@ class Lcd(Frame):
         self._lkeypad.destroy()
         self._lkeypad2.destroy()
         self._feedback.destroy()
+        self._lfrozen_question.destroy()
+        self._lbutton_question.destroy()
+        self._ltoystory_question.destroy()
         self._lwires.destroy()
         self._lbutton.destroy()
         self._ltoggles.destroy()
+        self._ltoggle_question.destroy()
         self._lstrikes.destroy()
         self._lhints.destroy()
         if (SHOW_BUTTONS):
@@ -375,13 +397,16 @@ class ToyStoryKeypad(PhaseThread):
         self._questions = questions
         self._question_number = 0
         self._score = 0
+        self._finished = False
         self._value = ""
         self._submitted = False
         self._message = "Find the answer in the manual's code table."
 
     def get_prompt(self):
-        if self._defused:
+        if self._score >= 4:
             return "DEFUSED"
+        else:
+            return f"FAILED ({self._score}/5)"
         question = self._questions[self._question_number][0]
         return f"Question {self._question_number + 1}/{len(self._questions)}: {question}"
 
@@ -418,14 +443,16 @@ class ToyStoryKeypad(PhaseThread):
         self._value = ""
         self._failed = False
         if self._question_number == len(self._questions):
-            self._defused = True
+            self._finished = True
+            if self._score >=4:
+                self._defused= True
         self._submitted = False
 
     def run(self):
         # Ignore a key held down before this round started.
         while self._running and self._component.pressed_keys:
             sleep(0.05)
-        while self._running and not self._defused:
+        while self._running and not self._finished:
             keys = self._component.pressed_keys
             if keys:
                 self._process_key(keys[0])
@@ -495,10 +522,11 @@ class Wires(PhaseThread):
         return "Connected: " + ", ".join(connected)
 # the pushbutton phase
 class Button(PhaseThread):
-    def __init__(self, component_state, component_rgb,  answers, name="Button"):
+    def __init__(self, component_state, component_rgb,  answers, questions, name="Button"):
         super().__init__(name, component_state, answers)
         self._rgb = component_rgb
         self._answers = answers
+        self._questions= questions
         self._question_number = 0
         self._score = 0
         self._press_count = 0
@@ -585,12 +613,13 @@ class Button(PhaseThread):
 
     # returns the pushbutton's state as a string
     def __str__(self):
-        if (self._defused):
-            return f"DEFUSED ({self._score}/5)"
-        elif self._finished:
-            return f"FAILED ({self._score}/5)"
-        else:
-            return f"Question: {self._question_number+1}"
+        if self._finished:
+            if self._score >=4 :
+                return f"DEFUSED ({self._score}/5)"
+            else:
+                return f"FAILED ({self._score}/5)"
+        return self._questions[self._question_number]
+
 
 # the toggle switches phase
 class Toggles(PhaseThread):
@@ -600,6 +629,7 @@ class Toggles(PhaseThread):
         #keeps track of which question the player is answering
         self._question_number = 0
         self._score = 0
+        self._finished = False
         self._wait_for_reset= False
         self._last_result= " "
         self._advance_pending = False
@@ -608,7 +638,7 @@ class Toggles(PhaseThread):
     def run(self):
         self._running = True
 
-        while self._running and not self._defused:
+        while self._running and not self._finished:
             #read state of all foru switches
             self._value = [pin.value for pin in self._component]
             #check if all switches are off
@@ -625,7 +655,9 @@ class Toggles(PhaseThread):
                 
                 #all 5 questions answered
                 if self._question_number == len(self._target):
-                    self._defused = True
+                    self._finished = True
+                    if self._score >= 4:
+                        self._defused = True 
                 
             #check a new selection
             elif not all_off and not self._wait_for_reset:
@@ -653,19 +685,20 @@ class Toggles(PhaseThread):
     # returns the toggle switches state as a string
         # returns the toggle switches state as a string
     def __str__(self):
-        if self._defused:
-            return "DEFUSED"
-
+        if self._finished:
+            if self._score >= 4:
+                return "DEFUSED"
+            else:
+                return f"FAILED ({self._score}/5)"
+    
         question = self._target[self._question_number][0]
 
         if self._wait_for_reset:
             return (
-                f"Question {self._question_number + 1}/5:\n"
-                f"{question}\n"
+                f'"{question}"\n'
                 f"{self._last_result}"
             )
 
         return (
-            f"Question {self._question_number + 1}/5:\n"
-            f"{question}"
+            f'"{question}"'
         )

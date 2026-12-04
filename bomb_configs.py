@@ -32,7 +32,14 @@ TOY_STORY_QUESTIONS = [
 
 #Answers for button phase
 BUTTON_ANSWERS = [False, False, True, True, False]
-
+# Questions for the Beauty and the Beast Button phase
+BUTTON_QUESTIONS = [
+    "Mrs. Potts is Chip's grandmother.",
+    "Gaston falls into the river after fighting the Beast.",
+    "The enchanted rose has to bloom until the Beast's 21st birthday.",
+    "The Beast saves Belle from a pack of wolves after she runs away.",
+    "Maurice encourages the Beast to be patient and polite toward Belle."
+]
 #Trigger wire
 wires_target = 0b00010
 
