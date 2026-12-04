@@ -126,7 +126,10 @@ def check_phases():
             gui._lfrozen_question["text"] = ""
         else:
             gui._lkeypad["text"] = "Frozen:"
-            gui._lfrozen_question["text"] = frozen.get_prompt()
+            gui._lfrozen_question["text"] = (
+                f"{frozen.get_prompt()}\n"
+                f"Answer: {frozen.get_input()}"
+            )
         # The Frozen phase is complete
         if frozen._failed:
             strike()
@@ -191,14 +194,13 @@ def check_phases():
             gui._ltoystory_question["text"] = ""
             gui._feedback["text"] = ""
         else:
-            gui._lkeypad2["text"]="Toy Story:"
-            gui._ltoystory_question["text"] = toy_story.get_prompt()
-            
-            gui._feedback["text"] = (
-                f"{toy_story._message} Code: {toy_story.get_input()}\n"
-                "# submits; * deletes."
+            gui._lkeypad2["text"] = "Toy Story:"
+            gui._ltoystory_question["text"] = (
+                f"{toy_story.get_prompt()}\n"
+                f"Code: {toy_story.get_input()}"
             )
-    
+
+   
     if button._finished and toy_story.ident is None:
         button._running = False
         gui._lbutton["text"] = f"Button: {button}"
