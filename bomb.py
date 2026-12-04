@@ -139,7 +139,7 @@ def check_phases():
             gui.after(1500, lambda: setattr(frozen, "_show_error", False))
             
         elif not getattr(frozen, "_show_error", False):
-            gui._feedback["text"] = f"Answer: {frozen.get_input()}"
+            gui._feedback["text"] = ""
             
     # Start each hardware phase after the previous round is complete.
     if frozen._finished and toggles.ident is None:
