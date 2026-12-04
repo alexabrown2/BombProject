@@ -193,15 +193,15 @@ def check_phases():
             gui._feedback["text"] = f"{toy_story._message} Toy Story complete!"
 
     
-    if button._defused and toy_story.ident is None:
+    if button._finished and toy_story.ident is None:
         button._running = False
-        active_phases -=1
+        gui._lbutton["text"] = f"Button: {button}"
         
         if not getattr(button, "_counted", False):
             active_phases -= 1
             button._counted = True
             
-        if not getattr(button, "_hint_shown", False):
+        if button._score >= 4 and not getattr(button, "_hint_shown", False):
             reveal_wire_hint(4)
             button._hint_shown = True
         toy_story.start()

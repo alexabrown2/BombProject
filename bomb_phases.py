@@ -216,6 +216,7 @@ class FrozenKeypad(PhaseThread):
         # Store the questions and keep track of the current one
         self._questions = questions
         self._question_number = 0
+        self._score=0
 
         # Store the letters entered by the player
         self._value = ""
@@ -310,6 +311,7 @@ class FrozenKeypad(PhaseThread):
         correct_answer = self._questions[self._question_number][1].lower()
 
         if answer == correct_answer:
+            self._score +=1
             self._failed = False
         else:
             self._failed = True
@@ -360,6 +362,7 @@ class ToyStoryKeypad(PhaseThread):
         super().__init__(name, component, questions)
         self._questions = questions
         self._question_number = 0
+        self._score = 0
         self._value = ""
         self._submitted = False
         self._message = "Find the answer in the manual's code table."
@@ -397,6 +400,8 @@ class ToyStoryKeypad(PhaseThread):
         if not self._submitted:
             return
         self._message = "Incorrect code. One strike." if self._failed else "Correct!"
+        if not self._failed:
+            self._score +=1
         self._question_number += 1
         self._value = ""
         self._failed = False
@@ -582,6 +587,7 @@ class Toggles(PhaseThread):
         
         #keeps track of which question the player is answering
         self._question_number = 0
+        self._score = 0
         self._wait_for_reset= False
         self._last_result= " "
         self._advance_pending = False
@@ -619,6 +625,7 @@ class Toggles(PhaseThread):
                 expected= [ i== correct_position for i in range(4)]
                     
                 if self._value == expected :
+                    self._score += 1
                     self._last_result = "Correct! Turn all switches OFF to move forward."
                     self._advance_pending= True
                         
