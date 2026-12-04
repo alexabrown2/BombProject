@@ -167,6 +167,8 @@ def check_phases():
         
     if toggles._finished and button.ident is None:
         toggles._running = False
+        gui._ltoggles["text"] = f"Toggles: {toggles}"
+        gui._ltoggle_question["text"] = ""
         
         if not getattr(toggles, "_counted", False):
             active_phases -= 1
@@ -200,7 +202,7 @@ def check_phases():
     if button._finished and toy_story.ident is None:
         button._running = False
         gui._lbutton["text"] = f"Button: {button}"
-        
+        gui._lbutton_question["text"] = ""
         if not getattr(button, "_counted", False):
             active_phases -= 1
             button._counted = True

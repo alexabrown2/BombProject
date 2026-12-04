@@ -403,10 +403,11 @@ class ToyStoryKeypad(PhaseThread):
         self._message = "Find the answer in the manual's code table."
 
     def get_prompt(self):
-        if self._score >= 4:
-            return "DEFUSED"
-        else:
-            return f"FAILED ({self._score}/5)"
+        if self._finished:
+            if self._score >= 4:
+                return "DEFUSED"
+            else:
+                return f"FAILED ({self._score}/5)"
         question = self._questions[self._question_number][0]
         return f"Question {self._question_number + 1}/{len(self._questions)}: {question}"
 
@@ -449,6 +450,7 @@ class ToyStoryKeypad(PhaseThread):
         self._submitted = False
 
     def run(self):
+        self._running =True
         # Ignore a key held down before this round started.
         while self._running and self._component.pressed_keys:
             sleep(0.05)
