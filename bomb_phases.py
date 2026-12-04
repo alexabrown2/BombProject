@@ -96,7 +96,7 @@ class Lcd(Frame):
         self._lstrikes = Label(self,bg="light blue",fg="red",font=("Courier New", 18),text="Strikes left: ")
         self._lstrikes.grid(row=11, column=0, columnspan=3, sticky=W)
         self._lhints = Label(self, bg="light blue", fg="green", font=("Courier New",14), text= "Hints: ", wraplength=700, justify=LEFT)
-        self._lhints.grid(row=12, coulmn=0, coulmnspan=3, sticky=W)
+        self._lhints.grid(row=12, column=0, columnspan=3, sticky=W)
         self._feedback = Label(self, bg="light blue", fg="blue", font=("Courier New", 14), text="", wraplength=700, justify=LEFT)
         self._feedback.grid(row=13, column=0, columnspan=3, sticky=W)
         if (SHOW_BUTTONS):
