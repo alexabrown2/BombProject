@@ -271,7 +271,7 @@ class FrozenKeypad(PhaseThread):
 
     # Returns the current question
     def get_prompt(self):
-        if self._defused:
+        if self._finished:
             if self._score >= 4: 
                 return "DEFUSED"
             else:
@@ -350,7 +350,7 @@ class FrozenKeypad(PhaseThread):
         self._question_number += 1
 
         if self._question_number == len(self._questions):
-            self._defused = True
+            self._finished = True
             
             if self._score >= 4:
                 self._defused = True
