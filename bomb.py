@@ -188,7 +188,6 @@ def check_phases():
                 f"{toy_story.get_prompt()}\n"
                 f"Code: {toy_story.get_input()}"
             )
-        if toy_story._finished and wires.ident is None:
         
         if not getattr(toy_story, "_counted", False):
             active_phases -= 1
