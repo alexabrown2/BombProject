@@ -214,19 +214,23 @@ def check_phases():
             button._hint_shown = True
         toy_story.start()
         
+
     # check the wires
-    if (wires._running):
+    if wires._running:
+
         # update the GUI
         gui._lwires["text"] = f"Wires: {wires}"
-        # the phase is defused -> stop the thread
-        if (wires._defused):
+
+        # the phase is defused
+        if wires._defused:
             wires._running = False
             active_phases -= 1
+
         # the phase has failed -> strike
-        elif (wires._failed):
+        elif wires._failed:
             strike()
-            # reset the wires
             wires._failed = False
+
          
     # check the button
     if button._running:
