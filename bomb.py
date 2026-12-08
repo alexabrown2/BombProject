@@ -92,7 +92,7 @@ def setup_phases():
     
 def reveal_wire_hint(wire_number):
     """Show one new safe-wire hint when a previous phase is competed"""
-    hints = ["HINT: Watermelon, strawberry, cherry", "HINT: Tree, wood, ground","HINT: Second color of the rainbow","HINT: theY watchE aLL the Original  shoWs."]
+    hints = ["HINT 1: Watermelon, strawberry, cherry", "HINT 4: Tree, wood, ground","HINT 2: Second color of the rainbow","HINT 3: they watch all the Original  shows."]
     
     if wire_number >= 1 and wire_number <= len(hints):
         hint = hints[wire_number - 1]
@@ -100,7 +100,7 @@ def reveal_wire_hint(wire_number):
     if hint not in wire_hint_lines:
         wire_hint_lines.append(hint)
 
-    gui._lhints["text"] = "Hints:|n"+"\n".join(wire_hint_lines)
+    gui._lhints["text"] = "Hints:\n"+"\n".join(wire_hint_lines)
         
 
 # checks the phase threads
@@ -157,17 +157,6 @@ def check_phases():
 
         toggles.start()
         
-    if toy_story._finished and wires.ident is None:
-        
-        if not getattr(toy_story, "_counted", False):
-            active_phases -= 1
-            toy_story._counted = True
-
-        if toy_story._score >=4 and not getattr(toy_story, "_hint_shown", False):
-            reveal_wire_hint( 2)
-            toy_story._hint_shown = True
-        wires.start()
-        
     if toggles._finished and button.ident is None:
         toggles._running = False
         gui._ltoggles["text"] = f"Toggles: {toggles}"
@@ -199,7 +188,16 @@ def check_phases():
                 f"{toy_story.get_prompt()}\n"
                 f"Code: {toy_story.get_input()}"
             )
+        if toy_story._finished and wires.ident is None:
+        
+        if not getattr(toy_story, "_counted", False):
+            active_phases -= 1
+            toy_story._counted = True
 
+        if toy_story._score >=4 and not getattr(toy_story, "_hint_shown", False):
+            reveal_wire_hint( 2)
+            toy_story._hint_shown = True
+        wires.start()
    
     if button._finished and toy_story.ident is None:
         button._running = False
