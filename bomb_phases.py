@@ -124,10 +124,6 @@ class Lcd(Frame):
         if (RPi):
             self._timer.pause()
 
- 
-    # setup the conclusion GUI (explosion/defusion)
-    def conclusion(self, success=False):
-        
     # setup the conclusion GUI (explosion/defusion)
     def conclusion(self, success=False):
         # Clear widgets that are no longer needed
