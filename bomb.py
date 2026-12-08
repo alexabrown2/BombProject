@@ -223,10 +223,10 @@ def check_phases():
             wires._running = False
             active_phases -= 1
 
-        # the phase has failed -> strike
         elif wires._failed:
-            strike()
-            wires._failed = False
+            turn_off()
+            gui.after(100, gui.conclusion, False)
+            return
 
          
     # check the button

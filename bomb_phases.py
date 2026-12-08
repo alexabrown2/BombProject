@@ -543,6 +543,7 @@ class Wires(PhaseThread):
                     # Wrong wire: give a strike.
                     if not required_wire:
                         self._failed = True
+                        self._running = False
                         break
 
             # Check whether all required wires have been pulled.
