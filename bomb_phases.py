@@ -469,9 +469,6 @@ class ToyStoryKeypad(PhaseThread):
 
 # the jumper wires phase
 class Wires(PhaseThread):
-
-# the jumper wires phase
-class Wires(PhaseThread):
     def __init__(self, component, target, name="Wires"):
         super().__init__(name, component, target)
 
