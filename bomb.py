@@ -289,10 +289,13 @@ def check_phases():
 
 # handles a strike
 def strike():
-    global strikes_left
+    global strikes_left, timer
     
     # note the strike
     strikes_left -= 1
+    
+    #deduct 5 seconds from the timer
+    timer._value= max(0, timer._value - 5)
 
 # turns off the bomb
 def turn_off():
