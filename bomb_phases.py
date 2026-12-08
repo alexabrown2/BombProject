@@ -142,8 +142,22 @@ class Lcd(Frame):
         self._lstrikes.destroy()
         self._lhints.destroy()
         if (SHOW_BUTTONS):
-            self._bpause.destroy()
-            self._bquit.destroy()
+            # Show whether the player won or lost
+            if success:
+                message = "YOU WIN!\nTHE BOMB HAS BEEN DEFUSED!"
+                color = "green"
+            else:
+                message = "YOU LOSE!\nTHE BOMB HAS EXPLODED!"
+
+            self._lresult = Label(
+                self,
+                bg="light blue",
+                fg=color,
+                font=("Courier New", 30, "bold"),
+                text=message,
+                justify=CENTER
+            )
+            self._lresult.grid(row=0, column=0, columnspan=3, pady=60)
 
         # reconfigure the GUI
         # the retry button
