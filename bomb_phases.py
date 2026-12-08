@@ -551,7 +551,7 @@ class Wires(PhaseThread):
         if not connected:
             return "No wires connected"
 
-        return "Connected: " + ", ".join(connected)
+        return "\nConnected: " + ", ".join(connected)
 
 
 # the pushbutton phase
