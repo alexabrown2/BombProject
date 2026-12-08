@@ -471,7 +471,7 @@ class ToyStoryKeypad(PhaseThread):
 class Wires(PhaseThread):
     def __init__(self, component, target, name="Wires"):
         super().__init__(name, component, target)
-        self._wire_names = ["1","2","3","4","5"]
+        self._wire_names = ["Red","Orange","Yellow","Green"," Brown"]
         self._previous_value = [True] * 5
         
         
