@@ -67,7 +67,7 @@ class Lcd(Frame):
         # Frozen question (purple)
         self._lfrozen_question = Label(self, bg="light blue", fg="purple",
                                        font=("Courier New", 14),
-                                       text="", wraplength=700, justify=LEFT)
+                                       text="", wraplength=500, justify=LEFT)
         self._lfrozen_question.grid(row=3, column=0, columnspan=3, sticky=W)
         #the keypad passphrase 2 - added
         self._lkeypad2 = Label(self, bg="light blue", fg="blue", font= ("Courier New", 18), text= "Toy Story: waiting", wraplength=700, justify=LEFT)
