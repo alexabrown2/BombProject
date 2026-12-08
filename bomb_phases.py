@@ -66,7 +66,7 @@ class Lcd(Frame):
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
         # Frozen question (purple)
         self._lfrozen_question = Label(self, bg="light blue", fg="purple",
-                                       font=("Courier New", 10),
+                                       font=("Courier New", 16),
                                        text="", wraplength=700, justify=LEFT)
         self._lfrozen_question.grid(row=3, column=0, columnspan=3, sticky=W)
         #the keypad passphrase 2 - added
@@ -76,7 +76,7 @@ class Lcd(Frame):
         self._ltoystory_question = Label(self, bg="light blue", fg="purple",
                                          font=("Courier New", 16),
                                          text="", wraplength=700, justify=LEFT)
-        self._ltoystory_question.grid(row=9, column=2, columnspan=3, sticky=W)
+        self._ltoystory_question.grid(row=9, column=0, columnspan=3, sticky=W)
         # the jumper wires status
         self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting")
         self._lwires.grid(row=10, column=0, columnspan=3, sticky=W)
@@ -87,7 +87,7 @@ class Lcd(Frame):
         self._lbutton_question = Label(self, bg="light blue", fg="purple",
                                        font=("Courier New", 16),
                                        text="", wraplength=700, justify=LEFT)
-        self._lbutton_question.grid(row=7, column=2, columnspan=3, sticky=W)
+        self._lbutton_question.grid(row=7, column=0, columnspan=3, sticky=W)
         # the toggle switches status
         self._ltoggles = Label(self,bg="light blue",fg="blue",font=("Courier New", 18),text="Toggles: waiting",wraplength=700,justify=LEFT)
         self._ltoggles.grid(row=4, column=0, columnspan=3, sticky=W)
@@ -95,7 +95,7 @@ class Lcd(Frame):
         self._ltoggle_question = Label(self, bg="light blue", fg="purple",
                                        font=("Courier New", 16),
                                        text="", wraplength=700, justify=LEFT)
-        self._ltoggle_question.grid(row=5, column=2, columnspan=3, sticky=W)
+        self._ltoggle_question.grid(row=5, column=0, columnspan=3, sticky=W)
         # the strikes left
         self._lstrikes = Label(self,bg="light blue",fg="red",font=("Courier New", 18),text="Strikes left: ")
         self._lstrikes.grid(row=11, column=0, columnspan=3, sticky=W)
