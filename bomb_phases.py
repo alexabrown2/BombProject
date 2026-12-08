@@ -66,7 +66,7 @@ class Lcd(Frame):
         self._lkeypad.grid(row=2, column=0, columnspan=3, sticky=W)
         # Frozen question (purple)
         self._lfrozen_question = Label(self, bg="light blue", fg="purple",
-                                       font=("Courier New", 16),
+                                       font=("Courier New", 14),
                                        text="", wraplength=700, justify=LEFT)
         self._lfrozen_question.grid(row=3, column=0, columnspan=3, sticky=W)
         #the keypad passphrase 2 - added
@@ -74,7 +74,7 @@ class Lcd(Frame):
         self._lkeypad2.grid(row=8, column=0, columnspan= 3, sticky=W)
         # Toy Story question (purple)
         self._ltoystory_question = Label(self, bg="light blue", fg="purple",
-                                         font=("Courier New", 16),
+                                         font=("Courier New", 14),
                                          text="", wraplength=700, justify=LEFT)
         self._ltoystory_question.grid(row=9, column=0, columnspan=3, sticky=W)
         # the jumper wires status
@@ -85,7 +85,7 @@ class Lcd(Frame):
         self._lbutton.grid(row=6, column=0, columnspan=3, sticky=W)
         # Button question (purple)
         self._lbutton_question = Label(self, bg="light blue", fg="purple",
-                                       font=("Courier New", 16),
+                                       font=("Courier New", 14),
                                        text="", wraplength=700, justify=LEFT)
         self._lbutton_question.grid(row=7, column=0, columnspan=3, sticky=W)
         # the toggle switches status
@@ -93,7 +93,7 @@ class Lcd(Frame):
         self._ltoggles.grid(row=4, column=0, columnspan=3, sticky=W)
         # Toggles question (purple)
         self._ltoggle_question = Label(self, bg="light blue", fg="purple",
-                                       font=("Courier New", 16),
+                                       font=("Courier New", 14),
                                        text="", wraplength=700, justify=LEFT)
         self._ltoggle_question.grid(row=5, column=0, columnspan=3, sticky=W)
         # the strikes left
