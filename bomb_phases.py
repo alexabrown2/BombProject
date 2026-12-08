@@ -75,7 +75,7 @@ class Lcd(Frame):
         # Toy Story question (purple)
         self._ltoystory_question = Label(self, bg="light blue", fg="purple",
                                          font=("Courier New", 14),
-                                         text="", wraplength=700, justify=LEFT)
+                                         text="", wraplength=500, justify=LEFT)
         self._ltoystory_question.grid(row=9, column=0, columnspan=3, sticky=W)
         # the jumper wires status
         self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting")
@@ -86,7 +86,7 @@ class Lcd(Frame):
         # Button question (purple)
         self._lbutton_question = Label(self, bg="light blue", fg="purple",
                                        font=("Courier New", 14),
-                                       text="", wraplength=700, justify=LEFT)
+                                       text="", wraplength=500, justify=LEFT)
         self._lbutton_question.grid(row=7, column=0, columnspan=3, sticky=W)
         # the toggle switches status
         self._ltoggles = Label(self,bg="light blue",fg="blue",font=("Courier New", 18),text="Toggles: waiting",wraplength=700,justify=LEFT)
@@ -94,7 +94,7 @@ class Lcd(Frame):
         # Toggles question (purple)
         self._ltoggle_question = Label(self, bg="light blue", fg="purple",
                                        font=("Courier New", 14),
-                                       text="", wraplength=700, justify=LEFT)
+                                       text="", wraplength=500, justify=LEFT)
         self._ltoggle_question.grid(row=5, column=0, columnspan=3, sticky=W)
         # the strikes left
         self._lstrikes = Label(self,bg="light blue",fg="red",font=("Courier New", 18),text="Strikes left: ")
