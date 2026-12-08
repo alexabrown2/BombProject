@@ -182,6 +182,14 @@ def check_phases():
             gui._lkeypad2["text"] = f"Toy Story: {toy_story.get_prompt()}"
             gui._ltoystory_question["text"] = ""
             gui._feedback["text"] = ""
+            if not getattr(toy_story, "_counted", False):
+                active_phases -= 1
+                toy_story._counted = True
+
+            if toy_story._score >=4 and not getattr(toy_story, "_hint_shown", False):
+                reveal_wire_hint( 2)
+                toy_story._hint_shown = True
+            wires.start()
         else:
             gui._lkeypad2["text"] = "Toy Story:"
             gui._ltoystory_question["text"] = (
@@ -189,14 +197,6 @@ def check_phases():
                 f"Code: {toy_story.get_input()}"
             )
         
-        if not getattr(toy_story, "_counted", False):
-            active_phases -= 1
-            toy_story._counted = True
-
-        if toy_story._score >=4 and not getattr(toy_story, "_hint_shown", False):
-            reveal_wire_hint( 2)
-            toy_story._hint_shown = True
-        wires.start()
    
     if button._finished and toy_story.ident is None:
         button._running = False
