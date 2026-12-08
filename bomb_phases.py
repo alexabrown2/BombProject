@@ -124,9 +124,10 @@ class Lcd(Frame):
         if (RPi):
             self._timer.pause()
 
+ 
     # setup the conclusion GUI (explosion/defusion)
     def conclusion(self, success=False):
-        # destroy/clear widgets that are no longer needed
+        # Clear widgets that are no longer needed
         self._lscroll["text"] = ""
         self._ltimer.destroy()
         self._lkeypad.destroy()
@@ -141,37 +142,48 @@ class Lcd(Frame):
         self._ltoggle_question.destroy()
         self._lstrikes.destroy()
         self._lhints.destroy()
-        if (SHOW_BUTTONS):
-            # Show whether the player won or lost
-            if success:
-                message = "YOU WIN!\nTHE BOMB HAS BEEN DEFUSED!"
-                color = "green"
-            else:
-                message = "YOU LOSE!\nTHE BOMB HAS EXPLODED!"
 
-            self._lresult = Label(
-                self,
-                bg="light blue",
-                fg=color,
-                font=("Courier New", 30, "bold"),
-                text=message,
-                justify=CENTER
-            )
-            self._lresult.grid(row=0, column=0, columnspan=3, pady=60)
+        # Destroy Pause and Quit buttons if they were shown
+        if SHOW_BUTTONS:
+            self._bpause.destroy()
+            self._bquit.destroy()
 
-        # reconfigure the GUI
-        # the retry button
-        self._bretry = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Retry", anchor=CENTER, command=self.retry)
+        # Show the result of the game
+        if success:
+            message = "YOU WIN!\nTHE BOMB HAS BEEN DEFUSED!"
+            color = "green"
+        else:
+            message = "YOU LOSE!\nTHE BOMB HAS EXPLODED!"
+            color = "red"
+
+        self._lresult = Label(
+            self,
+            bg="light blue",
+            fg=color,
+            font=("Courier New", 30, "bold"),
+            text=message,
+            justify=CENTER
+        )
+        self._lresult.grid(row=0, column=0, columnspan=3, pady=60)
+
+        # Retry button
+        self._bretry = tkinter.Button(
+            self, bg="red", fg="white",
+            font=("Courier New", 18),
+            text="Retry", anchor=CENTER,
+            command=self.retry
+        )
         self._bretry.grid(row=1, column=0, pady=40)
-        # the quit button
-        self._bquit = tkinter.Button(self, bg="red", fg="white", font=("Courier New", 18), text="Quit", anchor=CENTER, command=self.quit)
+
+        # Quit button
+        self._bquit = tkinter.Button(
+            self, bg="red", fg="white",
+            font=("Courier New", 18),
+            text="Quit", anchor=CENTER,
+            command=self.quit
+        )
         self._bquit.grid(row=1, column=2, pady=40)
 
-    # re-attempts the bomb (after an explosion or a successful defusion)
-    def retry(self):
-        # re-launch the program (and exit this one)
-        os.execv(sys.executable, ["python3"] + [sys.argv[0]])
-        exit(0)
 
     # quits the GUI, resetting some components
     def quit(self):
