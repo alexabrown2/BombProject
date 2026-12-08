@@ -127,8 +127,11 @@ class Lcd(Frame):
  
     # setup the conclusion GUI (explosion/defusion)
     def conclusion(self, success=False):
+        
+    # setup the conclusion GUI (explosion/defusion)
+    def conclusion(self, success=False):
         # Clear widgets that are no longer needed
-        self._lscroll["text"] = ""
+        self._lscroll.destroy()
         self._ltimer.destroy()
         self._lkeypad.destroy()
         self._lkeypad2.destroy()
@@ -148,7 +151,7 @@ class Lcd(Frame):
             self._bpause.destroy()
             self._bquit.destroy()
 
-        # Show the result of the game
+        # Show the result
         if success:
             message = "YOU WIN!\nTHE BOMB HAS BEEN DEFUSED!"
             color = "green"
@@ -160,30 +163,47 @@ class Lcd(Frame):
             self,
             bg="light blue",
             fg=color,
-            font=("Courier New", 30, "bold"),
+            font=("Courier New", 24, "bold"),
             text=message,
-            justify=CENTER
+            justify=CENTER,
+            wraplength=650
         )
-        self._lresult.grid(row=0, column=0, columnspan=3, pady=60)
+        self._lresult.grid(
+            row=0, column=0, columnspan=3,
+            pady=20, sticky="nsew"
+        )
 
         # Retry button
         self._bretry = tkinter.Button(
-            self, bg="red", fg="white",
-            font=("Courier New", 18),
-            text="Retry", anchor=CENTER,
+            self,
+            bg="red",
+            fg="white",
+            font=("Courier New", 16),
+            text="Retry",
+            width=10,
             command=self.retry
         )
-        self._bretry.grid(row=1, column=0, pady=40)
+        self._bretry.grid(
+            row=1, column=0, pady=10, padx=10
+        )
 
         # Quit button
         self._bquit = tkinter.Button(
-            self, bg="red", fg="white",
-            font=("Courier New", 18),
-            text="Quit", anchor=CENTER,
+            self,
+            bg="red",
+            fg="white",
+            font=("Courier New", 16),
+            text="Quit",
+            width=10,
             command=self.quit
         )
-        self._bquit.grid(row=1, column=2, pady=40)
+        self._bquit.grid(
+            row=1, column=2, pady=10, padx=10
+        )
 
+    # Restart the game
+    def retry(self):
+        os.execv(sys.executable, [sys.executable] + sys.argv)
 
     # quits the GUI, resetting some components
     def quit(self):
