@@ -250,6 +250,6 @@ if (DEBUG):
 
 # Set the opening text for the Disney game.
 boot_text = f"Disney Defusers\nSerial number: {serial}\n" \
-            "Use the keypad: letters for Frozen, codes for Toy Story.\n" \
+            "Use the keypad: letters for Frozen, \ncodes for Toy Story.\n" \
             "Press # to submit. Press * to delete.\n"
 
