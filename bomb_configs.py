@@ -41,7 +41,7 @@ BUTTON_QUESTIONS = [
     "Maurice encourages the Beast to be patient and polite toward Belle."
 ]
 #Trigger wire
-wires_target = 0b00010
+wires_target = 0b11101
 
 
 #QUESTIONS FOR LION KING TOGGLE PHASE
@@ -141,9 +141,7 @@ def genSerial():
         serial_digits.append(d)
 
     # set the letters (used in the jumper wires phase)
-    jumper_indexes = [ 0 ] * 5
-    while (sum(jumper_indexes) < 3):
-        jumper_indexes[randint(0, len(jumper_indexes) - 1)] = 1
+    jumper_indexes = [1, 1, 1, 0, 1]
     jumper_value = int("".join([ str(n) for n in jumper_indexes ]), 2)
     # the letters indicate which jumper wires must be "cut"
     jumper_letters = [ chr(i + 65) for i, n in enumerate(jumper_indexes) if n == 1 ]
