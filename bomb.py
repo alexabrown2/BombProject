@@ -3,11 +3,19 @@
 # Main program
 # Team: DISNEY DEFUSERS
 #################################
-
+import pygame
 # import the configs
 from bomb_configs import *
 # import the phases
 from bomb_phases import *
+
+# Initialize the sound system
+pygame.mixer.init()
+# Load the sound effects
+background_music = pygame.mixer.Sound("Background Music.mp3")
+explosion_sound = pygame.mixer.Sound("Bomb Explosion Sound Effect.mp3")
+incorrect_sound = pygame.mixer.Sound("Incorrect Sound Effect.mp3")
+success_sound = pygame.mixer.Sound("Success Sound Effect.mp3")
 
 #nghi is adding something here
 ###########
@@ -56,6 +64,8 @@ def setup_keyboard():
 def start_game():
 #CREATE THE GAME GUI
     gui.start()
+    # Start background music and loop continuously
+    background_music.play(-1)
     #setup the hardware phases
     if RPi:
         setup_phases()
@@ -276,14 +286,11 @@ def check_phases():
     if toy_story._defused and wires.ident is None:
         wires.start()
 
-    # the bomb has been successfully defused!
     if (active_phases == 0):
-        # turn off the bomb and render the conclusion GUI
-        turn_off()
+        turn_off(success=True)
         gui.after(100, gui.conclusion, True)
-        # stop checking phases
         return
-
+    
     # check the phases again after a slight delay
     gui.after(100, check_phases)
 
@@ -291,14 +298,23 @@ def check_phases():
 def strike():
     global strikes_left, timer
     
-    # note the strike
+    # note the strike and play incorrect strike sound
     strikes_left -= 1
+    incorrect_sound.play()
     
     #deduct 5 seconds from the timer
     timer._value= max(0, timer._value - 5)
 
 # turns off the bomb
 def turn_off():
+    # Stop background music
+    background_music.stop()
+     # Play the correct ending sound
+    if success:
+        success_sound.play()
+    else:
+        explosion_sound.play()
+    
     # stop all threads
     timer._running = False
     frozen._running = False
