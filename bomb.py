@@ -11,7 +11,6 @@ from bomb_phases import *
 import pygame
 # Initialize the sound system
 pygame.mixer.init()
-print("Audio system:", pygame.mixer.get_init())
 # Load the sound effects
 background_music = pygame.mixer.Sound("Background Music.mp3")
 explosion_sound = pygame.mixer.Sound("Bomb Explosion Sound Effect.mp3")
