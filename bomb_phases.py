@@ -569,7 +569,7 @@ class Wires(PhaseThread):
             return "WRONG WIRE - STRIKE!"
 
         connected = [
-            "Wire " + name
+            "\nWire " + name
             for name, pin in zip(self._wire_names, self._component)
             if pin.value
         ]
