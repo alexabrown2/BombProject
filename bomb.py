@@ -304,9 +304,6 @@ def strike():
     #deduct 5 seconds from the timer
     timer._value= max(0, timer._value - 5)
     
-    if strikes_left <= 0:
-        turn_off()
-        gui.after(100, gui.conclusion, False)
 
 # turns off the bomb
 def turn_off(success=False):
