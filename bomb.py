@@ -11,6 +11,7 @@ from bomb_phases import *
 import pygame
 # Initialize the sound system
 pygame.mixer.init()
+print("Audio system:", pygame.mixer.get_init())
 # Load the sound effects
 background_music = pygame.mixer.Sound("Background Music.mp3")
 explosion_sound = pygame.mixer.Sound("Bomb Explosion Sound Effect.mp3")
@@ -274,7 +275,7 @@ def check_phases():
     # too many strikes -> explode!
     if (strikes_left <= 0):
         # turn off the bomb and render the conclusion GUI
-        turn_off(success=True)
+        turn_off()
         gui.after(1000, gui.conclusion, False)
         # stop checking phases
         return
@@ -285,9 +286,8 @@ def check_phases():
         toy_story.start()
     if toy_story._defused and wires.ident is None:
         wires.start()
-
     if (active_phases == 0):
-        turn_off()
+        turn_off(success = True)
         gui.after(100, gui.conclusion, True)
         return
     
@@ -303,9 +303,13 @@ def strike():
     incorrect_sound.play()
     #deduct 5 seconds from the timer
     timer._value= max(0, timer._value - 5)
+    
+    if strikes_left <= 0:
+        turn_off()
+        gui.after(100, gui.conclusion, False)
 
 # turns off the bomb
-def turn_off():
+def turn_off(success=False):
    # Stop background music
     background_music.stop()
     # Play the correct ending sound
