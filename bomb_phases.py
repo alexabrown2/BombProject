@@ -78,7 +78,7 @@ class Lcd(Frame):
                                          text="", wraplength=500, justify=LEFT)
         self._ltoystory_question.grid(row=9, column=0, columnspan=3, sticky=W)
         # the jumper wires status
-        self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting")
+        self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting", wraplength=500)
         self._lwires.grid(row=10, column=0, columnspan=3, sticky=W)
         # the pushbutton status
         self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: waiting")
@@ -569,10 +569,9 @@ class Wires(PhaseThread):
             return "WRONG WIRE - STRIKE!"
 
         connected = [
-            "\nWire " + name
+            "Wire " + name
             for name, pin in zip(self._wire_names, self._component)
-            if pin.value
-        ]
+            if pin.value]
 
         if len(connected) == 5:
             return "All wires connected"
@@ -580,7 +579,7 @@ class Wires(PhaseThread):
         if not connected:
             return "No wires connected"
 
-        return "\nConnected: " + ", ".join(connected)
+        return "\nConnected: " + ",  ".join(connected)
 
 
 # the pushbutton phase
