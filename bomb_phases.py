@@ -78,7 +78,7 @@ class Lcd(Frame):
                                          text="", wraplength=500, justify=LEFT)
         self._ltoystory_question.grid(row=9, column=0, columnspan=3, sticky=W)
         # the jumper wires status
-        self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting", wraplength=500, justify="left", anchor="w")
+        self._lwires = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Wires phase: waiting", wraplength=600, justify=LEFT, anchor="w")
         self._lwires.grid(row=10, column=0, columnspan=3, sticky=W)
         # the pushbutton status
         self._lbutton = Label(self, bg="light blue", fg="blue", font=("Courier New", 18), text="Button phase: waiting")
