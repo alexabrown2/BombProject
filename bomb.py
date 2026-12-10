@@ -213,7 +213,7 @@ def check_phases():
         
 
     # check the wires
-    if wires._running:
+    if wires._running or wires._failed:
 
         # update the GUI
         gui._lwires["text"] = f"Wires: {wires}"
